@@ -217,6 +217,30 @@ Specification & $n$ & Fitted & Actual & Gap & Actual/fitted & Flagged & Break-ev
 \label{tab:csfit}
 \end{table}
 
+\section*{MHI Affiliation as a Variable}
+
+My March report found slower salary growth for faculty affiliated with the Master of Health Informatics (MHI). The same question can be put to the screen's model by adding an indicator for MHI affiliation, as a group term, alongside rank, seniority and lag. MHI affiliation uses the March report's list of \MHIListed\ names. Of these, \MHIMatched\ are in the Faculty of Health sample, including me, and \MHIColleagues\ of my MHI colleagues have complete inputs for the main fit; specification (viii) adds one more with imputed values. One person on the list is listed by SPHS as a Professor of Practice, a position this sample excludes. The full Health Informatics roster adds one person, who has no rank at hire and so is not in the main fit.
+
+In the main fit, MHI-affiliated colleagues are paid \MHICoefAbs\ less than colleagues of the same rank, seniority and lag (standard error \MHICoefSE; Table~\ref{tab:mhi}). The estimate is negative in \MHINeg\ of \MHISpecs\ specifications, from \MHICoefRange, but with \MHIColleagues\ MHI colleagues it is not precise enough to distinguish from zero in any of them. Adding an SPHS indicator, so that MHI faculty are compared with other SPHS faculty rather than the whole Faculty, changes it little (\MHISphsCoef, standard error \MHISphsCoefSE). These data are too few to show whether MHI faculty as a group are paid less at a given rank and seniority; my March report's evidence concerns growth over time, which this cross-section does not measure.
+
+Because I am MHI-affiliated, the term also lowers my own prediction. Compared with colleagues with my record \emph{and} my affiliation, my salary is \OnemhimainRatio\% of its prediction and is flagged in \MHIFlagN\ of \MHISpecs\ specifications. A model of this kind treats a difference shared by a group as expected for its members; the University's full model would in addition include merit ratings, through which any MHI difference may operate. Only the University can run that model with an MHI indicator, with and without the rating terms.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrrrc}
+\toprule
+& & MHI & MHI term & & \multicolumn{2}{c}{My prediction} & & \\
+Specification & $n$ & colleagues & (\$) & SE (\$) & Without term & With term & Actual/fitted & Flagged \\
+\midrule
+\csname @@input\endcsname analysis_output/anomaly_table_mhi.tex 
+\bottomrule
+\end{tabular}
+\caption{The Faculty of Health specifications of Table~\ref{tab:subject} with an MHI-affiliation indicator added. ``Without term'' is my prediction from Table~\ref{tab:subject}; actual/fitted and flag refer to the prediction with the term.}
+\label{tab:mhi}
+\end{table}
+
 \section*{Comparison with My Earlier Analyses}
 
 Two earlier reports used the same public disclosures with different methods (Table~\ref{tab:cross}). My March report compared the salary growth of faculty affiliated with the Master of Health Informatics with that of other SPHS faculty. My October report placed my salary among the \PoolN\ faculty promoted to Professor in 2024 or 2025, without adjusting for seniority. To put the March growth estimates on the same footing as a salary level, the table multiplies each annual gap by my \XYearsSinceHire\ years since hire.

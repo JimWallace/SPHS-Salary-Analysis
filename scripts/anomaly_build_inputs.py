@@ -78,7 +78,7 @@ ADMIN_ROLE = re.compile(r"\b(?:Dean|Chair|Director|Vice-President|Provost|Presid
 SENIOR_ADMIN_TITLE = re.compile(r"^(?:President|Vice-President|Provost|Dean)\b|, Dean\b|^Dean,", re.I)
 
 FIELDS = [
-    "person_id", "is_subject", "name_key", "in_health", "in_pool", "pool_year", "in_cs",
+    "person_id", "is_subject", "name_key", "in_health", "in_pool", "pool_year", "in_cs", "mhi", "mhi_full",
     "unit", "faculty", "academic_group", "academic_group_s2", "academic_group_source",
     "current_rank", "current_title_2025", "rank_2024", "rank_2020", "salary_2020", "rank_at_hire", "rank_at_hire_source",
     "hire_year", "hire_year_source", "first_disclosure_year",
@@ -157,6 +157,24 @@ def rank_from_title(title: str) -> str:
     if cls.rank in ("Assistant", "Associate", "Professor"):
         return "Lecturer" if cls.stream == "teaching" else cls.rank
     return ""
+
+
+# MHI affiliation, as in the March report: the focused list (FocusedMHIFacultyNamesSince2013) is the main
+# definition and the full Health Informatics Researchers roster (MHIFacultyNames) a robustness check.
+SWIFT = ac.ROOT / "SalaryData"
+
+
+def swift_names(path, var: str) -> set[tuple[str, str]]:
+    text = path.read_text(encoding="utf-8")
+    m = re.search(rf"let\s+{var}:\s*\[String\]\s*=\s*\[(.*?)\]", text, flags=re.S)
+    keys = set()
+    for name in re.findall(r'"([^"\n]+),\s*([^"\n]+)"', m.group(1)):
+        keys.add(pc.name_key(*name))
+    return keys
+
+
+MHI_FOCUSED = swift_names(SWIFT / "CohortDefinitions.swift", "FocusedMHIFacultyNamesSince2013")
+MHI_FULL = swift_names(SWIFT / "MHI Faculty List.swift", "MHIFacultyNames")
 
 
 def title_rank(title: str) -> str:
@@ -348,6 +366,7 @@ def main() -> None:
             "name_key": f"{r2025.key[0]}|{r2025.key[1]}",
             "in_health": t["in_health"], "in_pool": t["in_pool"], "pool_year": t["pool_year"],
             "in_cs": t.get("in_cs", "0"),
+            "mhi": int(r2025.key in MHI_FOCUSED), "mhi_full": int(r2025.key in MHI_FULL),
             "unit": t["unit"] or unit_text, "faculty": "Health" if t["in_health"] == "1" else unit_text,
             "academic_group": group, "academic_group_s2": STAGE2_GROUP.get(group, group),
             "academic_group_source": group_src,
@@ -519,6 +538,8 @@ def write_macros(rows: list[dict], roster: list[dict]) -> None:
         "CSHireSourced": sum(r["in_cs"] == "1" and r["hire_year_source"].startswith("collected") for r in rows),
         "CSLagFound": sum(r["in_cs"] == "1" and str(r["lag"]) != "" for r in rows),
         "CSExcluded": sum(r["in_cs"] == "1" and bool(r["exclude_reason"]) for r in rows),
+        "MHIListed": len(MHI_FOCUSED), "MHIFullListed": len(MHI_FULL),
+        "MHIMatched": sum(r["mhi"] == 1 for r in rows), "MHIFullMatched": sum(r["mhi_full"] == 1 for r in rows),
         "LeaveThreshold": f"{100 * (EXPECTED_SCALE_GROWTH_2025 - 1):.2f}",
         "WGHash": wg["sha256"][:16], "WGRetrieved": wg["retrieved"],
         "AnomSubjectBase": "\\$" + f"{SUBJECT_BASE_2025:,.0f}".replace(",", "{,}"),
