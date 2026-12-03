@@ -24,7 +24,9 @@ OUTPUTS := analysis_output/anomaly_input_summary.md analysis_output/anomaly_fit_
            analysis_output/anomaly_merit_tests.csv analysis_output/anomaly_merit.tex \
            analysis_output/anomaly_table_ceiling.tex analysis_output/anomaly_table_bestcase.tex \
            analysis_output/anomaly_replay.csv analysis_output/anomaly_replay.tex \
-           analysis_output/anomaly_table_replay.tex analysis_output/anomaly_table_claims.tex
+           analysis_output/anomaly_table_replay.tex analysis_output/anomaly_table_claims.tex \
+           analysis_output/anomaly_followup.csv analysis_output/anomaly_followup.tex \
+           analysis_output/anomaly_table_grid.tex analysis_output/anomaly_table_comparators.tex
 
 .PHONY: anomaly-wg2020 anomaly anomaly-inputs anomaly-models anomaly-report anomaly-check anomaly-verify anomaly-test
 
@@ -35,7 +37,7 @@ anomaly-inputs:
 
 anomaly-models: anomaly-inputs
 	Rscript $(SCRIPTS)/anomaly_models.R
-	cd $(SCRIPTS) && $(PY) anomaly_cross_report.py && $(PY) anomaly_cs_scope.py && $(PY) anomaly_merit_tests.py && $(PY) anomaly_replay.py
+	cd $(SCRIPTS) && $(PY) anomaly_cross_report.py && $(PY) anomaly_cs_scope.py && $(PY) anomaly_merit_tests.py && $(PY) anomaly_replay.py && $(PY) anomaly_followup.py
 
 anomaly-report: anomaly-models anomaly-wg2020
 	Rscript $(SCRIPTS)/anomaly_fit2020.R >/dev/null

@@ -390,3 +390,11 @@ would also fit one OPA is stated (I report receiving none).
     2012–2013; one cohort comparator in September 2016). An administrative role whose years are unknown
     cannot be excluded by year, so any flagged residual in that path is noted as possibly a stipend. A
     research chair is kept, because no source says a stipend is paid as salary.
+- 2026-12-03, after F1–F5 were run:
+  - Disclosure (no change to any result): the implementation-note commit was amended before it was pushed,
+    only to remove a cohort comparator's name. Its author time is the time it was written, before the run.
+  - Stated now, coded before the first run: in F3's average, a year in which only one same-day
+    comparator's path can be inferred uses that path. This is why the average can exceed either path alone.
+  - Privacy: the public report and macros give the same-day comparators only the comparisons above (gap,
+    decomposition, reliable-year rating level, "rated like" results, total awards across both). Each
+    comparator's per-year rows, leave-like breaks, flags and roles stay in `data/private/`.

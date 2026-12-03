@@ -184,6 +184,18 @@ def name_audit() -> list[str]:
             if toks and len(toks[-1]) >= 6:
                 surnames.add(toks[-1])
     surnames -= {"Wallace"}
+    # Follow-up analyses: the two same-day comparators are named in my grievance and may be named in the
+    # report (my instruction of 2026-12-03); the cohort comparators may not, so their surnames are always
+    # audited, whatever their length.
+    comp = ac.PRIVATE / "followup_comparators.csv"
+    if comp.exists():
+        for r in read(comp):
+            if r["group"] == "same_day":
+                surnames.discard(r["surname"].title())
+                names -= {f"{r['given'].title()} {r['surname'].title()}"} - {""}
+            else:
+                surnames.add(r["surname"].title())
+                names |= {f"{r['given'].title()} {r['surname'].title()}", f"{r['surname'].title()}, {r['given'].title()}"}
     files = public_files()
     pdf = ROOT / "anomaly_report.pdf"
     texts = []
@@ -308,6 +320,40 @@ def replay_check() -> list[str]:
     return errors + ([] if found else ["2015-2018 scale"])
 
 
+def followup_check() -> list[str]:
+    """Follow-up analyses F1 and F5, recomputed in closed form from hand-entered public values and my records."""
+    scale = {2015: .0195, 2016: .0195, 2017: .015, 2018: .02, 2019: .0215, 2020: .0215, 2021: .01, 2022: .03,
+             2023: .02, 2024: .047, 2025: .036}
+    siu = {2015: 3714, 2016: 3786, 2017: 3843, 2018: 3920, 2019: 4004, 2020: 4090, 2021: 4131, 2022: 4172,
+           2023: 4214, 2024: 4538, 2025: 4701}
+    k_pub = (0.25 + 0.25 * 0.98 + 0.5 * 0.73) / (1.61 - 0.75 * 0.25 - 1.25 * 0.02)
+    paid = {**scale, 2022: .01, 2023: .01}
+    hist = [h for h in read(ac.PRIVATE / "subject_salary_history.csv") if h["reason"] == "Annual Salary Increase"]
+    v = {t: siu[t] * k_pub for t in siu}
+    for h in hist:
+        t = int(h["effective_date"][:4])
+        if t in siu:
+            v[t] = (float(h["base_after"]) - float(h["base_before"]) * (1 + paid[t])) / 1.5
+    grow = lambda t: math.prod(1 + scale[s] for s in range(t + 1, 2026))
+    pro = {t: (4 / 12 if t == 2015 else 1.0) for t in siu}
+    b1 = sum(0.25 * pro[t] * v[t] * grow(t) for t in siu)          # every rating one step (0.25) higher
+    b3 = 0.10 * v[2025]                                             # overall 1.50 -> 1.60 for 1 May 2025
+    b17 = 3 * 108454.96 - 2 * 110629.20                             # my 2018 disclosure and 1 May 2018 base
+    b16 = 3 * 101118.60 - 2 * b17                                   # my 2017 disclosure
+    excess = b17 - b16 * (1 + scale[2017]) - 1.5 * k_pub * siu[2017]
+    rows = {r["item"]: r for r in read(OUT / "anomaly_followup.csv")}
+    checks = [("(b1) 2025", b1, float(rows["b1:none:main"]["value_2025"])),
+              ("(b3) 2025", b3, float(rows["b3:none:main"]["value_2025"])),
+              ("2017 excess", excess, float(rows["excess_2017"]["value_2025"]))]
+    errors = []
+    for name, want, got in checks:
+        ok = abs(want - got) < 1.0
+        print(f"  follow-up {name:12s} closed form {want:12,.2f} vs script {got:12,.2f}  {'ok' if ok else 'MISMATCH'}")
+        if not ok:
+            errors.append(f"follow-up {name}")
+    return errors
+
+
 def main() -> None:
     errors = []
     print("1. Hand check of the subject's fitted values")
@@ -322,6 +368,8 @@ def main() -> None:
     errors += merit_check()
     print("2d. Salary replay (pre-registered analysis 3)")
     errors += replay_check()
+    print("2e. Follow-up analyses F1 and F5")
+    errors += followup_check()
     print("3. Name audit of public outputs")
     errors += name_audit()
     print("4. Row-level audit of public outputs")
