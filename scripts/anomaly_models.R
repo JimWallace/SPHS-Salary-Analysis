@@ -20,11 +20,14 @@
 #   analysis_output/anomaly_coefficients.csv      spec, term, estimate, SE, t, p
 #   analysis_output/anomaly_subject_results.csv   subject's fitted/actual/gap/ratio/flag/percentile/break-even
 #   analysis_output/anomaly_subject_design.csv    subject's model-matrix row per spec (for the hand check)
-#   analysis_output/anomaly_residuals_<spec>.csv  sorted LOO residuals (unlabelled; subject marked)
+#   analysis_output/anomaly_residuals_<spec>.csv  sorted LOO residuals (unlabelled; subject marked; Faculty of
+#                                                 Health flag where at least 5 unnamed Health colleagues)
+#   analysis_output/anomaly_residuals_named_<spec>.csv  the two same-day comparators' points only (F6, post hoc)
 #   analysis_output/anomaly_results.tex           LaTeX macros for the report
 #   analysis_output/anomaly_screen_rates.csv      the screen applied to every colleague: totals only
 #   analysis_output/anomaly_table_{rank,screen,cs}.tex  tables for the added sections
-# Private (data/private/, person ids): anomaly_model_samples.csv, anomaly_screen_rows.csv
+# Private (data/private/, person ids): anomaly_model_samples.csv, anomaly_screen_rows.csv; F6 (post hoc):
+#   followup_resid_labelled_{S1,S2}.csv, followup_reconciliation.csv, followup_health_summary.csv
 #
 # Specification sets: "core" (Table 1), "rank" (Stage 1 plus time in current rank), "cs" (Stage 2 fits with
 # the subject's academic group set to Mathematics, the group that holds Computer Science).
@@ -437,15 +440,47 @@ write.csv(samples, file.path(root, "data", "private", "anomaly_model_samples.csv
 write.csv(coefs, file.path(out_dir, "anomaly_coefficients.csv"), row.names = FALSE)
 write.csv(subj_all, file.path(out_dir, "anomaly_subject_results.csv"), row.names = FALSE)
 write.csv(design, file.path(out_dir, "anomaly_subject_design.csv"), row.names = FALSE)
-for (r in res) {
-  spec <- r$summary$spec
-  if (spec %in% c("S1_main", "S2_main")) {
-    rr <- r$residuals[order(r$residuals$residual), c("residual", "subject")]
-    rr$position <- seq_len(nrow(rr))
-    rr$residual <- round(rr$residual)
-    write.csv(rr[, c("position", "residual", "subject")],
-              file.path(out_dir, sprintf("anomaly_residuals_%s.csv", spec)), row.names = FALSE, quote = FALSE)
-  }
+# Sorted residuals for the two main fits. Public: position, residual, subject and the Faculty of Health flag
+# (follow-up F6), no other field. Private (F6): the same rows with unit and a label for the subject and the two
+# same-day comparators only (data/private/followup_comparators.csv). Public named file: the two same-day
+# comparators' points only, at the positions they hold in the public file.
+same_day <- read.csv(file.path(root, "data", "private", "followup_comparators.csv"))
+same_day <- same_day[same_day$group == "same_day", ]
+same_day <- same_day[order(same_day$public_name), ]
+same_day$key <- paste0(same_day$surname, "|", same_day$given)
+sorted_resid <- function(r) {
+  m <- r$model
+  rr <- data.frame(residual = c(unname(residuals(m) / (1 - hatvalues(m))), r$subject$actual - r$subject$fitted),
+                   subject = c(rep(0, nrow(r$others)), 1),
+                   in_health = c(r$others$in_health, r$subj_df$in_health),
+                   unit = c(r$others$unit, r$subj_df$unit),
+                   key = c(r$others$name_key, r$subj_df$name_key))
+  rr <- rr[order(rr$residual), ]
+  rr$position <- seq_len(nrow(rr))
+  rr$label <- ifelse(rr$subject == 1, "Wallace", same_day$public_name[match(rr$key, same_day$key)])
+  rr$label[is.na(rr$label)] <- ""
+  rr
+}
+# The public Faculty of Health flag is written only where at least HEALTH_MIN_CELL Health colleagues other than
+# the two named comparators are in the fit; with fewer, the flag would point at a handful of identifiable people
+# (e.g. the Health faculty promoted in 2024), so it stays in the private file only.
+HEALTH_MIN_CELL <- 5
+health_unnamed <- function(r) sum(r$others$in_health == 1 & !(r$others$name_key %in% same_day$key))
+for (spec in c("S1_main", "S2_main")) {
+  rr <- sorted_resid(by_spec(spec))
+  rr$residual <- round(rr$residual)
+  pub_cols <- c("position", "residual", "subject", if (health_unnamed(by_spec(spec)) >= HEALTH_MIN_CELL) "in_health")
+  write.csv(rr[, pub_cols],
+            file.path(out_dir, sprintf("anomaly_residuals_%s.csv", spec)), row.names = FALSE, quote = FALSE)
+  rr$named <- match(rr$key, same_day$key, nomatch = 0)
+  nm <- rr[rr$named > 0, c("position", "residual", "label", "named")]
+  write.csv(nm, file.path(out_dir, sprintf("anomaly_residuals_named_%s.csv", spec)), row.names = FALSE, quote = FALSE)
+  rr$sphs <- as.numeric(rr$unit == "SPHS")
+  # Private file only: the real names (same_day$real_name); public files carry the pseudonyms.
+  rr$label[rr$named > 0] <- same_day$real_name[rr$named[rr$named > 0]]
+  write.csv(rr[, c("position", "residual", "subject", "in_health", "sphs", "named", "unit", "label")],
+            file.path(root, "data", "private", sprintf("followup_resid_labelled_%s.csv", sub("_main", "", spec))),
+            row.names = FALSE, quote = FALSE)
 }
 
 money <- function(x) {
@@ -694,6 +729,109 @@ m0 <- subj_all[subj_all$spec == "S1_mhizero_main", ]
 put("MHIzeroFitted", money(m0$fitted)); put("MHIzeroRatio", sprintf("%.1f", 100 * m0$ratio))
 mm <- subj_all[subj_all$set == "mhi", ]
 put("MHIFlagN", sum(mm$flagged)); put("MHIRatioRange", rng(100 * mm$ratio, "%.1f to %.1f"))
+
+# ---------------------------------------------------------------------------------------------------
+# Follow-up F6 (post hoc: added after results were seen, at the subject's request; descriptive only, no
+# decision rule; docs/rebuttal_prereg.md change log). Where the two same-day comparators and the Faculty of
+# Health members fall in the two main fits and the half-year variants, and each comparator-minus-subject
+# difference in actual pay split into: covariates (coefficient x difference, fit without the subject), the
+# leave-one-out adjustment (comparator's LOO prediction minus in-sample prediction), and the residual.
+# Under (a) "drop", the comparators are out of the fit and are predicted like the subject, against their
+# annualized July-December rate. Person-level rows (the subject and the two comparators only) go to
+# data/private/followup_reconciliation.csv; the public file gets macros only.
+# ---------------------------------------------------------------------------------------------------
+term_group <- function(t) {
+  if (t %in% c("yrs", "I(yrs^2)")) "hire" else if (startsWith(t, "lag")) "lag"
+  else if (startsWith(t, "rank_at_hire")) "rank_at_hire" else if (startsWith(t, "rank")) "rank"
+  else if (startsWith(t, "highest_degree")) "degree" else if (startsWith(t, "group")) "group"
+  else if (t == "(Intercept)") "intercept" else t
+}
+xrow <- function(m, row) {
+  tt <- delete.response(terms(m))
+  X <- model.matrix(tt, model.frame(tt, row, xlev = m$xlevels))
+  b <- coef(m)[colnames(X)]
+  b[is.na(b)] <- 0
+  b * X[1, ]
+}
+F6_GROUPS <- c("hire", "lag", "rank", "rank_at_hire", "degree", "group")
+f6 <- list(); f6_health <- list()
+for (sp in c("S1_main", "S1_hy_main_drop", "S1_hy_main_ann", "S2_main", "S2_hy_main_drop", "S2_hy_main_ann")) {
+  r <- by_spec(sp); m <- r$model; o <- r$others
+  loo_res <- unname(residuals(m) / (1 - hatvalues(m)))
+  s_res <- r$subject$actual - r$subject$fitted
+  bs <- xrow(m, r$subj_df)
+  s_in <- r$subj_df
+  f6[[length(f6) + 1]] <- data.frame(spec = sp, label = "Wallace", in_sample = 0, yrs = s_in$yrs, lag = s_in$lag,
+    years_since_degree = REF_YEAR - s_in$degree_year, years_in_rank = s_in$years_in_rank,
+    actual = r$subject$actual, fitted_in = r$subject$fitted, loo_fitted = r$subject$fitted, residual = s_res,
+    ratio = r$subject$ratio, position = sum(loo_res < s_res) + 1, total = length(loo_res) + 1,
+    pct = 100 * mean(loo_res < s_res), d_actual = 0, d_hire = 0, d_lag = 0, d_rank = 0, d_rank_at_hire = 0,
+    d_degree = 0, d_group = 0, d_loo_adj = 0, d_residual = 0)
+  for (k in seq_len(nrow(same_day))) {
+    i <- match(same_day$key[k], o$name_key)
+    if (!is.na(i)) {
+      row <- o[i, ]; actual <- o$salary[i]; fin <- unname(fitted(m)[i]); res_k <- loo_res[i]
+      others_res <- loo_res[-i]
+    } else {
+      bo <- by_spec(if (startsWith(sp, "S1")) "S1_main" else "S2_main")$others
+      row <- bo[match(same_day$key[k], bo$name_key), ]
+      for (f in names(row)) if (is.factor(row[[f]])) row[[f]] <- as.character(row[[f]])
+      actual <- 2 * row$salary_2025 - row$salary_2024 * (1 + SCALE_MAY_2025)
+      fin <- unname(predict(m, newdata = row)); res_k <- actual - fin
+      others_res <- loo_res
+    }
+    contrib <- xrow(m, row) - bs
+    g <- tapply(contrib, vapply(names(contrib), term_group, ""), sum)
+    gv <- function(x) if (x %in% names(g)) unname(g[[x]]) else 0
+    stopifnot(abs(sum(g) - (fin - r$subject$fitted)) < 1e-6)
+    f6[[length(f6) + 1]] <- data.frame(spec = sp, label = same_day$public_name[k], in_sample = as.numeric(!is.na(i)),
+      yrs = row$yrs, lag = row$lag, years_since_degree = REF_YEAR - row$degree_year, years_in_rank = row$years_in_rank,
+      actual = actual, fitted_in = fin, loo_fitted = actual - res_k, residual = res_k, ratio = actual / (actual - res_k),
+      position = sum(c(others_res, s_res) < res_k) + 1, total = length(others_res) + 2,
+      pct = 100 * mean(others_res < res_k), d_actual = actual - r$subject$actual,
+      d_hire = gv("hire"), d_lag = gv("lag"), d_rank = gv("rank"), d_rank_at_hire = gv("rank_at_hire"),
+      d_degree = gv("degree"), d_group = gv("group"), d_loo_adj = (actual - res_k) - fin, d_residual = res_k - s_res)
+  }
+  # Faculty of Health members other than the subject: their LOO residuals, ratios and percentiles among
+  # all colleagues in the fit (each against the others).
+  hh <- which(o$in_health == 1)
+  pct_i <- vapply(hh, function(j) 100 * mean(loo_res[-j] < loo_res[j]), 0)
+  f6_health[[length(f6_health) + 1]] <- data.frame(spec = sp, n = nrow(o), n_health = length(hh),
+    median_resid = median(loo_res[hh]), median_ratio = median(o$salary[hh] / (o$salary[hh] - loo_res[hh])),
+    median_pct = median(pct_i), n_below_subject = sum(loo_res[hh] < s_res))
+}
+f6 <- do.call(rbind, f6); f6_health <- do.call(rbind, f6_health)
+f6$d_covariates <- with(f6, d_hire + d_lag + d_rank + d_rank_at_hire + d_degree + d_group)
+stopifnot(all(abs(with(f6, d_covariates + d_loo_adj + d_residual - d_actual)) < 1e-6))
+write.csv(f6, file.path(root, "data", "private", "followup_reconciliation.csv"), row.names = FALSE)
+write.csv(f6_health, file.path(root, "data", "private", "followup_health_summary.csv"), row.names = FALSE)
+f6key <- c(S1_main = "One", S2_main = "Two", S1_hy_main_drop = "OneDrop", S1_hy_main_ann = "OneAnn",
+           S2_hy_main_drop = "TwoDrop", S2_hy_main_ann = "TwoAnn")
+f6lab <- c(`Comparator A` = "CompA", `Comparator B` = "CompB")
+for (i in seq_len(nrow(f6))) {
+  z <- f6[i, ]
+  if (z$label == "Wallace") next
+  k <- paste0("Fs", f6lab[[z$label]], f6key[[z$spec]])
+  put(paste0(k, "Ratio"), sprintf("%.1f", 100 * z$ratio))
+  put(paste0(k, "Resid"), money(z$residual))
+  put(paste0(k, "Pos"), z$position); put(paste0(k, "Total"), z$total)
+  if (z$spec %in% c("S1_main", "S2_main")) {
+    put(paste0(k, "DActual"), money(z$d_actual)); put(paste0(k, "DCov"), money(z$d_covariates))
+    put(paste0(k, "DHire"), money(z$d_hire)); put(paste0(k, "DLag"), money(z$d_lag))
+    put(paste0(k, "DLoo"), money(z$d_loo_adj)); put(paste0(k, "DResid"), money(z$d_residual))
+    put(paste0(k, "DFitted"), money(z$d_covariates + z$d_loo_adj))
+  }
+}
+for (i in seq_len(nrow(f6_health))) {
+  z <- f6_health[i, ]
+  k <- paste0("FsHealth", f6key[[z$spec]])
+  put(paste0(k, "N"), z$n_health)
+  # Summaries of the Health colleagues are public only above the same minimum cell as the flag.
+  if (sum(by_spec(z$spec)$others$in_health == 1 & !(by_spec(z$spec)$others$name_key %in% same_day$key)) < HEALTH_MIN_CELL) next
+  put(paste0(k, "MedResid"), money(z$median_resid))
+  put(paste0(k, "MedRatio"), sprintf("%.1f", 100 * z$median_ratio)); put(paste0(k, "MedPct"), sprintf("%.0f", z$median_pct))
+  put(paste0(k, "BelowMe"), z$n_below_subject)
+}
 writeLines(mac, file.path(out_dir, "anomaly_results.tex"))
 
 if (nrow(skipped)) { cat("\n== Not estimable ==\n"); print(skipped) }

@@ -184,18 +184,13 @@ def name_audit() -> list[str]:
             if toks and len(toks[-1]) >= 6:
                 surnames.add(toks[-1])
     surnames -= {"Wallace"}
-    # Follow-up analyses: the two same-day comparators are named in my grievance and may be named in the
-    # report (my instruction of 2026-12-03); the cohort comparators may not, so their surnames are always
-    # audited, whatever their length.
+    # Follow-up analyses: every comparator's surname is audited, whatever its length. The two same-day
+    # comparators appear in public outputs only as "Comparator A/B"; the named copy is built privately.
     comp = ac.PRIVATE / "followup_comparators.csv"
     if comp.exists():
         for r in read(comp):
-            if r["group"] == "same_day":
-                surnames.discard(r["surname"].title())
-                names -= {f"{r['given'].title()} {r['surname'].title()}"} - {""}
-            else:
-                surnames.add(r["surname"].title())
-                names |= {f"{r['given'].title()} {r['surname'].title()}", f"{r['surname'].title()}, {r['given'].title()}"}
+            surnames.add(r["surname"].title())
+            names |= {f"{r['given'].title()} {r['surname'].title()}", f"{r['surname'].title()}, {r['given'].title()}"}
     files = public_files()
     pdf = ROOT / "anomaly_report.pdf"
     texts = []
@@ -354,6 +349,23 @@ def followup_check() -> list[str]:
     return errors
 
 
+def compression_check() -> list[str]:
+    """F7-F8: my distance above the 2025 Professor floor, and the public outputs carry no person keys."""
+    errors = []
+    my = 162628.83 - 154147
+    rows = read(OUT / "anomaly_compression.csv")
+    tex = (OUT / "anomaly_compression.tex").read_text(encoding="utf-8")
+    ok = "\\newcommand{\\CPMyDist}{\\$8{,}482}" in tex
+    print(f"  F8 distance above floor: closed form {my:,.2f}; macro {'ok' if ok else 'MISMATCH'}")
+    if not ok:
+        errors.append("F8 distance")
+    leak = any("|" in v for r in rows for v in r.values() if v)
+    print(f"  F7-F8 public rows carry person keys: {leak}")
+    if leak:
+        errors.append("F7-F8 person keys")
+    return errors
+
+
 def main() -> None:
     errors = []
     print("1. Hand check of the subject's fitted values")
@@ -370,6 +382,8 @@ def main() -> None:
     errors += replay_check()
     print("2e. Follow-up analyses F1 and F5")
     errors += followup_check()
+    print("2f. Compression and position in rank (F7-F8)")
+    errors += compression_check()
     print("3. Name audit of public outputs")
     errors += name_audit()
     print("4. Row-level audit of public outputs")

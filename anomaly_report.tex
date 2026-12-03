@@ -10,6 +10,9 @@
 \input{format}
 \definecolor{NonMHIColor}{HTML}{0072B2}
 \definecolor{MHIColor}{HTML}{D55E00}
+\pgfplotsset{namedcomp/.style={only marks, mark=square*, mark size=3.2pt, draw=black, fill=black!75,
+    nodes near coords,
+    every node near coord/.append style={font=\small\bfseries, fill=white, fill opacity=0.85, text opacity=1, inner sep=1.5pt}}}
 
 % Every number below comes from a generated file: make anomaly
 \input{analysis_output/anomaly_inputs.tex}
@@ -19,6 +22,9 @@
 \input{analysis_output/anomaly_merit.tex}
 \input{analysis_output/anomaly_replay.tex}
 \input{analysis_output/anomaly_followup.tex}
+\input{analysis_output/anomaly_compression.tex}
+% Private named build only (make anomaly-named): replaces the pseudonyms with the names.
+\ifdefined\UseRealNames\input{data/private/comparator_names.tex}\fi
 \input{analysis_output/promotion_pool_2025.tex}
 % Private: the subject's own 2020 record and ratings (scripts/anomaly_wg2020_self.py)
 \input{data/private/anomaly_wg2020_self.tex}
@@ -41,6 +47,8 @@ A second test gives the University its best case: it adds merit and award terms 
 A third pre-registered test asks what each part of the explanation is worth in my own pay. It replays my salary from hire under the Memorandum of Agreement's rules and changes one thing at a time. Rating my parental-leave year at my prior average changes nothing, because every rating I received from 2015 on was 1.5. Raising each rating below the unit average of \RPUnit\ to \RPUnit\ adds \RPDiffB\ to my 1 May 2025 base salary, setting each rating to the Faculty of Health average for my rank adds \RPDiffC, and giving me the expected number of awards for an Associate Professor adds \RPDiffD. Together, the largest combination adds \RPDiffABD\ to my base and \RPPayLoABD\ to \RPPayHiABD\ in pay through November 2026. The replay misses my actual 2025 salary by \RPValAbsPct\%, which fails its pre-registered 2\% check, because of an increase before 2019 that my records do not explain. From 2018 on, where every record exists, it is within \RPPostAbsPct\%.
 
 A set of follow-up tests asks why I sit so far below the Professors promoted on the same day, using the same replay and specifications committed before they were run. Ratings move in steps of 0.05, not 0.25, because the overall rating is a weighted average of three component ratings (13.5.5). Had every rating I received been one step higher (1.75 rather than 1.5), my 1 May 2025 base would be \FUBOneNoneDiff\ higher without awards. If 1.75 also placed me in the top fifth of my unit, so that I was considered for awards, it would be \FUBOneUpDiff\ to \FUBOneExpDiff\ higher. Granting the teaching reconsideration I requested in 2025 is worth \FUBThreeNoneDiff. Replaying my salary with the average of the rating and award paths that the public disclosures imply for \FUNameOne\ and \FUNameTwo\ raises my 2025 base by \FURatedAvgDiff\ and my pay through November 2026 by \FURatedAvgPay. Using only the years in which those paths can be inferred reliably, it raises my base by \FURatedAvgCleanDiff. Most of my gap to \FUNameTwo\ was already present on 1 May 2018. My 2017 increase was \FUExcessSeventeen\ larger than the rules produce, which is \FUFiveVerdict\ with a one-time permanent adjustment as pre-registered.
+
+Two further tests use only public disclosures and the published salary floors, without any regression model or merit rating; both were committed before they were run. First, colleagues in the Faculty of Health hired after me are paid more than I was at the same point in my career: in \CPKMajority\ of the \CPKReported\ career stages with enough colleagues to report, most later hires were paid more than my pay at that stage, carried forward by the scale increases, and \CPLaterAssocAbove\ of \CPLaterAssoc\ later-hired Associate Professors are paid at or above my Professor's salary today. Second, among the \CPProfN\ Professors in the Faculty of Health, my salary is the \ifnum\CPMyRank=1 lowest\else \CPMyRank\textsuperscript{th} lowest\fi: \CPMyDist\ above the Professor floor, against a median of \CPQTwo.
 
 The University and the Faculty Association screen faculty salaries for anomalies with a regression model. The model used in the University's 2020--21 Salary Anomaly Working Group review predicts each person's salary from their career history and flags a salary that is more than \$5{,}000 \emph{and} more than 10\% below its prediction. That model includes each person's average merit rating and number of Outstanding Performance Awards. A model that holds merit ratings constant compares people with similar ratings, so it cannot show a difference in salary that arises from the ratings themselves.
 
@@ -95,22 +103,70 @@ Specification & $n$ & Fitted & Actual & Gap & Actual/fitted & Flagged & Break-ev
         axis x line*=bottom, axis y line*=left,
         tick label style={font=\small}, label style={font=\small},
         unbounded coords=discard,
-        legend style={at={(0.02,0.97)},anchor=north west,draw=none,fill=white,fill opacity=0.85,text opacity=1,font=\small,cells={anchor=west}},
+        legend style={at={(0.5,-0.22)},anchor=north,legend columns=4,draw=none,font=\small,/tikz/every even column/.append style={column sep=8pt}},
     ]
         \addplot[black!60, dashed, thick, domain=0:\OnemainTotal+1, samples=2, forget plot] {0};
         \addplot[MHIColor, densely dotted, thick, domain=0:\OnemainTotal+1, samples=2] {\OnemainFlagLineRaw};
         \addlegendentry{Flag line for my salary ($-$\OnemainFlagLine)}
         \addplot[only marks, mark=*, mark size=2.2pt, draw=NonMHIColor, fill=NonMHIColor!25]
             table[col sep=comma, x=position, y expr={\thisrow{subject}==0 ? \thisrow{residual} : nan}] {analysis_output/anomaly_residuals_S1_main.csv};
-        \addlegendentry{Colleague}
+        \addlegendentry{Faculty of Health colleague}
+        \addplot[namedcomp, nodes near coords={\FUNameOne}, every node near coord/.append style={anchor=north, yshift=-3pt}]
+            table[col sep=comma, x=position, y expr={\thisrow{named}==1 ? \thisrow{residual} : nan}] {analysis_output/anomaly_residuals_named_S1_main.csv};
+        \addlegendentry{Promoted with me (A, B)}
+        \addplot[namedcomp, forget plot, nodes near coords={\FUNameTwo}, every node near coord/.append style={anchor=south, yshift=2pt}]
+            table[col sep=comma, x=position, y expr={\thisrow{named}==2 ? \thisrow{residual} : nan}] {analysis_output/anomaly_residuals_named_S1_main.csv};
         \addplot[only marks, mark=diamond*, mark size=5pt, draw=black, fill=MHIColor]
             table[col sep=comma, x=position, y expr={\thisrow{subject}==1 ? \thisrow{residual} : nan}] {analysis_output/anomaly_residuals_S1_main.csv};
         \addlegendentry{Wallace (annualized base)}
     \end{axis}
     \end{tikzpicture}
-    \caption{Leave-one-out residuals in the Faculty of Health main fit. Each point is one person; colleagues are unlabelled. My residual is the \OnemainPos\textsuperscript{th} lowest of \OnemainTotal\ (percentile \OnemainPct). The dotted line marks the two-part rule for my predicted salary: 10\% of \OnemainFitted.}
+    \caption{Leave-one-out residuals in the Faculty of Health main fit. Each point is one person; every point is a Faculty of Health colleague, and colleagues are unlabelled except the two promoted to Professor on the same day as me, marked A and B (added after the results were seen, at my request). My residual is the \OnemainPos\textsuperscript{th} lowest of \OnemainTotal\ (percentile \OnemainPct). The dotted line marks the two-part rule for my predicted salary: 10\% of \OnemainFitted.}
     \label{fig:resid}
 \end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+    \begin{axis}[
+        width=0.98\textwidth, height=0.27\textwidth,
+        xlabel={Promotion-group colleagues, ordered by leave-one-out residual},
+        ylabel={Actual $-$ fitted (\$CAD)},
+        xmin=0, xmax=\TwomainTotal+1, xtick=\empty,
+        scaled y ticks=false,
+        yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=0,/pgf/number format/1000 sep={{,}}},
+        grid=major, major grid style={draw=black!12},
+        axis x line*=bottom, axis y line*=left,
+        tick label style={font=\small}, label style={font=\small},
+        unbounded coords=discard,
+        legend style={at={(0.5,-0.22)},anchor=north,legend columns=4,draw=none,font=\small,/tikz/every even column/.append style={column sep=8pt}},
+    ]
+        \addplot[black!60, dashed, thick, domain=0:\TwomainTotal+1, samples=2, forget plot] {0};
+        \addplot[MHIColor, densely dotted, thick, domain=0:\TwomainTotal+1, samples=2] {\TwomainFlagLineRaw};
+        \addlegendentry{Flag line for my salary ($-$\TwomainFlagLine)}
+        \addplot[only marks, mark=*, mark size=2.2pt, draw=NonMHIColor, fill=NonMHIColor!25]
+            table[col sep=comma, x=position, y expr={\thisrow{subject}==0 ? \thisrow{residual} : nan}] {analysis_output/anomaly_residuals_S2_main.csv};
+        \addlegendentry{Colleague}
+        \addplot[namedcomp, nodes near coords={\FUNameOne}, every node near coord/.append style={anchor=north, yshift=-3pt}]
+            table[col sep=comma, x=position, y expr={\thisrow{named}==1 ? \thisrow{residual} : nan}] {analysis_output/anomaly_residuals_named_S2_main.csv};
+        \addlegendentry{Promoted with me (A, B)}
+        \addplot[namedcomp, forget plot, nodes near coords={\FUNameTwo}, every node near coord/.append style={anchor=south, yshift=2pt}]
+            table[col sep=comma, x=position, y expr={\thisrow{named}==2 ? \thisrow{residual} : nan}] {analysis_output/anomaly_residuals_named_S2_main.csv};
+        \addplot[only marks, mark=diamond*, mark size=5pt, draw=black, fill=MHIColor]
+            table[col sep=comma, x=position, y expr={\thisrow{subject}==1 ? \thisrow{residual} : nan}] {analysis_output/anomaly_residuals_S2_main.csv};
+        \addlegendentry{Wallace (annualized base)}
+    \end{axis}
+    \end{tikzpicture}
+    \caption{Leave-one-out residuals in the promotion-group main fit (faculty across the University promoted to Professor in 2024 or 2025). Each point is one person; colleagues are unlabelled except the two promoted on the same day as me, marked A and B (added after the results were seen). My residual is the \TwomainPos\textsuperscript{th} lowest of \TwomainTotal\ (percentile \TwomainPct). The dotted line marks the two-part rule for my predicted salary: 10\% of \TwomainFitted. Of the colleagues in this fit, \FsHealthTwoN\ are in the Faculty of Health, two of them marked A and B; the other two are not marked, because so few points would identify them.}
+    \label{fig:resid2}
+\end{figure}
+
+\textbf{Colleagues promoted with me.} This comparison was added after the results were seen, at my request; it is descriptive and changes no decision rule (\texttt{docs/rebuttal\_prereg.md}, change log). \FUNameTwo\ and \FUNameOne, promoted to Professor on 1 July 2025 with me, are in both main fits. In the Faculty of Health fit, \FUNameTwo's 2025 pay is \FsCompBOneRatio\% of its leave-one-out prediction (\FsCompBOnePos\textsuperscript{th} lowest of \FsCompBOneTotal, next to mine at \OnemainRatio\%), and \FUNameOne's is \FsCompAOneRatio\% (\FsCompAOnePos\textsuperscript{th}). In the promotion group, \FUNameTwo's is \FsCompBTwoRatio\% (\FsCompBTwoPos\textsuperscript{th} of \FsCompBTwoTotal) and \FUNameOne's \FsCompATwoRatio\% (\FsCompATwoPos\textsuperscript{th}), against my \TwomainRatio\%. In the Faculty of Health fit, every point is a Faculty of Health colleague; their median is \FsHealthOneMedRatio\% of prediction, and \FsHealthOneBelowMe\ of \FsHealthOneN\ are below me.
+
+Their 2025 pay is \FsCompBTwoDActual\ (\FUNameTwo) and \FsCompATwoDActual\ (\FUNameOne) above my annualized base. Each difference splits exactly into a covariate part (coefficient $\times$ difference in the covariate, from the fit without me), a leave-one-out part (their prediction moves when their own row leaves the fit), and the difference in residuals. Rank, rank at hire, highest degree, academic group and years in current rank are the same for all three of us, so they contribute nothing; years since degree enters only as lag plus years since hire. \FUNameTwo's lag between degree and hire is six years longer than mine, and \FUNameTwo\ was hired two years earlier. In the promotion group, these covariates put the prediction for \FUNameTwo\ \FsCompBTwoDCov\ above mine (lag \FsCompBTwoDLag, years since hire \FsCompBTwoDHire) and the leave-one-out part adds \FsCompBTwoDLoo, so the residual for \FUNameTwo\ is \FsCompBTwoDResid\ relative to mine; in the Faculty of Health fit the parts are \FsCompBOneDCov\ (lag \FsCompBOneDLag, years since hire \FsCompBOneDHire), \FsCompBOneDLoo\ and \FsCompBOneDResid. \FUNameOne's lag is the same as mine, and \FUNameOne\ was hired one year earlier. The models predict nearly the same salary for \FUNameOne\ as for me (\FsCompATwoDFitted\ in the promotion group, \FsCompAOneDFitted\ in the Faculty of Health fit, both parts included), so the difference in pay is almost all residual: \FsCompATwoDResid\ and \FsCompAOneDResid.
+
+Their 2025 pay includes January to June at Associate rank, while mine is a full-year rate. With their pay annualized, as in correction (b) below, \FUNameTwo\ is at \FsCompBTwoAnnRatio\% and \FUNameOne\ at \FsCompATwoAnnRatio\% of prediction in the promotion group, and at \FsCompBOneAnnRatio\% and \FsCompAOneAnnRatio\% in the Faculty of Health fit. When the 2025 promotees are dropped from the fit, as in correction (a), they are predicted out of sample like me, against their annualized rate: \FsCompBTwoDropRatio\% and \FsCompATwoDropRatio\% in the promotion group, and \FsCompBOneDropRatio\% and \FsCompAOneDropRatio\% in the Faculty of Health fit.
+
 
 Promotions take effect on 1 July, so colleagues promoted in 2025 were paid about half of 2025 at their earlier rank, while my figure is a full-year rate. Two pre-registered corrections address this (Table~\ref{tab:halfyear}). The first drops the colleagues whose disclosed rank changed between the 2024 and 2025 lists: \TwohymainPromoted\ from the promotion group, leaving those promoted in 2024, and \OnehymainPromoted\ from the Faculty of Health fit. The second annualizes their pay: their 2024 salary, grown by the May 2025 scale increase (3.6\%), is taken as the January--June rate, and the July--December rate is solved from their 2025 total. In the Faculty of Health, both corrections raise my prediction, and my salary stays flagged (\OnehymaindropRatio\% and \OnehymainannRatio\% of prediction). In the promotion group, my salary is \TwohymaindropRatio\% of the prediction without the 2025 promotees and \TwohymainannRatio\% with their pay annualized. Neither is flagged, and the second is further from the line than the uncorrected \TwomainRatio\%. The annualization ignores the May 2025 merit increase and the four months at the 2024 scale, so it slightly overstates the July--December rate.
 
@@ -300,6 +356,32 @@ Comparator & Gap, 1 May 2025 & Starting base & Ratings & Awards & Other & Not sp
 For \FUNameTwo, nearly all of the \FUGapTwo\ gap was already present at the start of the reliable years (1 May 2018). That difference includes service before my appointment and earlier increases that the disclosures cannot split. For \FUNameOne, the gap of \FUGapOne\ cannot be split.
 
 \textbf{Rated like my comparators.} Replaying my salary with each same-day comparator's inferred rating and award path in place of mine, in the years where theirs can be inferred, gives these differences in my 1 May 2025 base: \FURatedOneDiff\ with \FUNameOne's path and \FURatedTwoDiff\ with \FUNameTwo's (\FURatedTwoCleanDiff\ using only reliable years). With their average, it is \FURatedAvgDiff, and \FURatedAvgPay\ in pay through November 2026; using only reliable years, \FURatedAvgCleanDiff. The average is larger than either path alone because, in a year where only one comparator's path can be inferred, that path is used. The full-path figures depend heavily on low-confidence years, so the reliable-year figure is the safer one.
+
+\section*{Compression and Position in Rank}
+
+The tests in this section use no regression model and no merit rating. They compare my salary directly with the public disclosures of tenure-stream colleagues in the Faculty of Health, and with the floor and first threshold the Faculty Association publishes for each rank. Both were committed before they were run (\texttt{docs/rebuttal\_prereg.md}, F7 and F8). Colleagues appear only in counts, shares and quartiles, and no figure covers fewer than five colleagues. Pay of colleagues promoted on 1 July 2025 is annualized as in correction (b) above; mine is my annualized base, \RPActualLast.
+
+\textbf{Colleagues hired after me (compression).} I was appointed on 1 September 2014. \CPLaterN\ tenure-stream colleagues in the Faculty of Health have a recorded appointment in 2015 or later; \CPFallback\ more have only an estimated appointment year and are not classified. Of the later hires, \CPLaterAssocAbove\ of \CPLaterAssoc\ Associate Professors, and \CPLaterAsstAbove\ of \CPLaterAsst\ Assistant Professors, are paid at or above my salary as a Professor. Under the pre-registered rule, an inversion is \CPInversion: colleagues appointed after me, at a lower rank, are paid more than I am.
+
+The second comparison sets each colleague appointed as an Assistant Professor from 2015 to 2022 (\CPCohortN, of whom \CPUnmatched\ could not be matched to the disclosures) against me at the same number of years after appointment. My pay for that year is carried forward to theirs by the scale increases in between, so the comparison is in the same year's dollars. A colleague not on the disclosure list that year, but on a later one, was paid under \$100{,}000 and is counted as paid less than me. My pay in my third year (2017) includes the unexplained increase of that year, which is in my favour.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabular}{lrrrr}
+\toprule
+Years after appointment & Colleagues compared & Paid more than me & Share & Not disclosed that year \\
+\midrule
+\csname @@input\endcsname analysis_output/anomaly_table_compression.tex
+\bottomrule
+\end{tabular}
+\caption{Colleagues appointed as Assistant Professors in the Faculty of Health from 2015 to 2022, compared with me at the same number of years after appointment, in the same year's dollars. Stages with fewer than five colleagues are pooled.}
+\label{tab:compression}
+\end{table}
+
+In \CPKMajority\ of the \CPKReported\ stages reported separately, most later hires were paid more than I was at the same stage (Table~\ref{tab:compression}). Under the pre-registered rule (more than half paid more, in most of the stages reported), later hires \CPStageVerdict\ paid more than I was at the same career stage. This compares salaries, not performance: it does not show why the later hires are paid more, and a starting salary set by the market at the time of hiring is the usual reason. The Memorandum provides an anomalies fund ``to correct individual salary anomalies'' (13.3.3(d)).
+
+\textbf{Position within the Professor rank.} The 2025 Professor floor is \CPFloor\ and the first threshold \CPTOne. Among the \CPProfN\ Professors in the Faculty of Health, including me, my salary is \ifnum\CPMyRank=1 the lowest\else the \CPMyRank\textsuperscript{th} lowest\fi: \CPMyDist\ above the floor, or \CPMyDistPct\% of the way from the floor to the threshold. The quartiles of that distance are \CPQOne, \CPQTwo\ and \CPQThree\ (\CPQOnePct\%, \CPQTwoPct\% and \CPQThreePct\%). Time in rank matters (the Spearman correlation between years as Professor and distance above the floor is \CPRho), and I was promoted in 2025, but \ifnum\CPRecentReport=1 among the \CPRecentN\ Professors promoted in 2024 or 2025, including me, \CPRecentBelow\ are paid less than I am\else too few were promoted in 2024 or 2025 to report that group separately\fi. Under the pre-registered rule (among the three lowest, or in the bottom 10\%), my salary \CPBottom\ at or near the bottom of the rank.
 
 \section*{The Full Model Applied to My 2020 Record}
 

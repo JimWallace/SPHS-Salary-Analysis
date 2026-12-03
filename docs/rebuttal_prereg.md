@@ -255,7 +255,7 @@ base difference and pay lost to 30 November 2026, as a range (as in analysis 3).
 
 ## F2. Comparator paths
 
-**Who.** The same-day comparators Meyer and Majowicz (named in my grievance), and the Appendix N cohort
+**Who.** The two same-day comparators (named in my grievance; Comparator A and B in public outputs), and the Appendix N cohort
 comparators (three people, not named in any public output). Inputs: their disclosed salaries 2011–2025
 (archived disclosure files) and public role information gathered under the existing protocol.
 
@@ -288,7 +288,7 @@ comparators (three people, not named in any public output). Inputs: their disclo
 
 **Privacy.** Inferred ratings, awards and residuals per person stay in `data/private/`. The report
 shows comparisons and aggregates only (e.g. "a comparator path consistent with ratings of 1.75 in most
-years"), names only Meyer and Majowicz, and gives the cohort comparators as a group.
+years"), marks only the two same-day comparators (as A and B), and gives the cohort comparators as a group.
 
 ## F3. "Rated like my comparators"
 
@@ -331,6 +331,59 @@ would also fit one OPA is stated (I report receiving none).
 4. Confirmation of comparator promotion dates ("same day" = 1 July 2025) and any known roles,
    stipends, leaves or hire dates.
 
+# Further analyses F7–F8: compression and position in rank
+
+*Added 2026-12-03, at my request, before either was run. Neither result had been seen. Both use only public
+disclosures, the FAUW floors and thresholds page, the existing model inputs and my own records. Results are
+reported whether or not they help my case. Colleagues appear only in counts, ranks and quartiles, and any
+subgroup statistic needs at least 5 colleagues.*
+
+**Common definitions.**
+- **Health colleague:** `in_health = 1` in `data/private/anomaly_inputs.csv` (the model inputs; people on the
+  2025 disclosure list), tenure-stream professorial rank in 2025 (Assistant, Associate or Professor; not
+  teaching stream, lecturer or clinical).
+- **2025 pay:** disclosed 2025 pay. For colleagues whose rank changed between the 2024 and 2025 lists (2025
+  promotees), it is annualized as in analysis 4(b): A = 2024 pay × 1.036 and B = 2 × 2025 pay − A, with B
+  used. Without a 2024 salary, the paid figure is kept and counted. My figure is my annualized base, $162,629.
+- **Later hire:** a collected (not fallback) hire year of 2015 or later. I was appointed 1 September 2014.
+  Colleagues whose hire year is only the first-disclosure fallback are reported as a separate count and are
+  not classified.
+
+## F7. Salary compression
+
+**(a) Inversion now.** Among later hires: the number whose 2025 pay is at or above mine, by 2025 rank, with
+the total at each rank. **Decision rule:** "inversion present" if at least one later hire at a lower rank
+(Assistant or Associate) is paid at or above my salary. The number of later-hired Professors at or above
+mine is also reported.
+
+**(b) Same career stage.** Later hires appointed as Assistant Professors in 2015–2022. For k = 3 to 11 years
+after hire, compare their disclosed calendar-year pay in year (hire year + k) with my calendar-year pay in
+(2014 + k), raised by the scale increases between the two years (2022 at 3% and 2023 at 2%).
+- **My pay:** B(y−1)/3 + 2B(y)/3 from my bases. 2016 and 2017 come from F5's deconvolution, 2018 on from
+  Workday. This leaves out the stipend and leave effects. My k = 3 year (2017) includes the unexplained 1 May
+  2017 increase, which works in my favour.
+- **Their pay:** a later hire missing from the year-(hire + k) list but disclosed in a later year earned under
+  $100,000 that year, so is counted as paid below me. Anyone not disclosed in any later year is left out.
+- **Reported:** for each k with at least 5 people, the number compared and the share paid more than me; k
+  values with fewer are pooled.
+- **Decision rule:** "later hires are paid more than I was at the same career stage" if that share is above
+  50% for most of the k values reported.
+
+## F8. Position within the Professor rank
+
+Health colleagues whose 2025 rank is Professor, plus me. **Measure:** 2025 pay minus the 2025 Professor floor
+($154,147), in dollars and as a percentage of the floor-to-T1 span ($154,147 to $210,854).
+**Reported:**
+- the number of Professors;
+- my rank from the bottom;
+- the quartiles of the distance above the floor;
+- the number below me;
+- the same for Professors promoted in 2024–2025, if at least 5 including me (otherwise only the number below
+  me);
+- the Spearman correlation between years in rank and distance above the floor.
+
+**Decision rule:** "at or near the bottom of the rank" if I am among the 3 lowest or in the bottom 10%.
+
 ## Change log
 
 - 2026-12-03: initial version, committed before any analysis was run.
@@ -363,7 +416,7 @@ would also fit one OPA is stated (I report receiving none).
 - 2026-12-03: follow-up analyses F1–F5 added, committed before any of them was run.
 - 2026-12-03, implementation notes for F1–F5, written after your reply and before any F analysis was run
   (none changes a decision rule):
-  - **Inputs.** You confirmed that the same-day comparators are Meyer and Majowicz (promoted 1 July 2025).
+  - **Inputs.** You confirmed that the two same-day comparators (promoted 1 July 2025).
     The other listed inputs are not available. So (b2) is reported as not run; (b3) uses the proposed
     mapping (the 2023–2024 review governs the 1 May 2025 and 2026 increases), with 1 May 2024 and 2025
     as a sensitivity.
@@ -398,3 +451,28 @@ would also fit one OPA is stated (I report receiving none).
   - Privacy: the public report and macros give the same-day comparators only the comparisons above (gap,
     decomposition, reliable-year rating level, "rated like" results, total awards across both). Each
     comparator's per-year rows, leave-like breaks, flags and roles stay in `data/private/`.
+- 2026-12-03, **post hoc** (added after results were seen, at the subject's request): follow-up F6,
+  "Faculty of Health colleagues and the same-day comparators in the residual graphs". Descriptive only;
+  no decision rule is added or changed, and no earlier result changes.
+  - **What.** In the two main fits (S1_main, S2_main) and the half-year variants (S1_hy_main_drop/_ann,
+    S2_hy_main_drop/_ann): where Comparators A and B fall (actual, leave-one-out fitted, residual,
+    actual/fitted, position), and where the Faculty of Health colleagues fall as a group (count, median
+    residual, median actual/fitted, median percentile). Under (a) "drop", the two are out of the fit and
+    are predicted like me, against their annualized July–December rate.
+  - **Reconciliation.** Each comparator-minus-me difference in actual pay is split exactly into: covariates
+    (coefficient × difference in the model-matrix row, from the fit without me, grouped by covariate:
+    years since hire and its square, lag, rank, rank at hire, highest degree, academic group); the
+    leave-one-out part (their leave-one-out prediction minus their in-sample prediction); and the
+    difference in residuals. No cause is assigned to any part.
+  - **Graphs.** `fig:resid` marks the two by surname and adds the new promotion-group figure
+    `fig:resid2`. Their two points come from `analysis_output/anomaly_residuals_named_<spec>.csv`, which
+    holds no other colleague's data. The public residual files gain a Faculty of Health flag only where
+    at least 5 Health colleagues other than the two named ones are in the fit (S1_main: all 50 are
+    Health; S2_main: 4, two of them named, so the flag is withheld there to avoid identifying the other
+    two). The fully labelled graphs, with SPHS (Stage 1) and Faculty of Health (Stage 2) highlighted,
+    stay in `data/private/residual_graphs_labelled.pdf`.
+- 2026-12-03, privacy (no change to any analysis or result): at my request, public outputs no longer name
+  the two same-day comparators. They appear as Comparator A and Comparator B, and the names were removed
+  from earlier entries of this file. `make anomaly-named` builds a named copy of the report in `data/private/`,
+  and the name audit now covers both surnames. Earlier commits in the repository's history still contain the names.
+- 2026-12-03: analyses F7–F8 (compression; position within the Professor rank) added at my request, committed before either was run.
