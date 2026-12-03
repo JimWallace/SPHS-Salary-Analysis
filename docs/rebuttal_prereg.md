@@ -331,6 +331,59 @@ would also fit one OPA is stated (I report receiving none).
 4. Confirmation of comparator promotion dates ("same day" = 1 July 2025) and any known roles,
    stipends, leaves or hire dates.
 
+# Further analyses F7–F8: compression and position in rank
+
+*Added 2026-12-03, at my request, before either was run. Neither result had been seen. Both use only public
+disclosures, the FAUW floors and thresholds page, the existing model inputs and my own records. Results are
+reported whether or not they help my case. Colleagues appear only in counts, ranks and quartiles, and any
+subgroup statistic needs at least 5 colleagues.*
+
+**Common definitions.**
+- **Health colleague:** `in_health = 1` in `data/private/anomaly_inputs.csv` (the model inputs; people on the
+  2025 disclosure list), tenure-stream professorial rank in 2025 (Assistant, Associate or Professor; not
+  teaching stream, lecturer or clinical).
+- **2025 pay:** disclosed 2025 pay. For colleagues whose rank changed between the 2024 and 2025 lists (2025
+  promotees), it is annualized as in analysis 4(b): A = 2024 pay × 1.036 and B = 2 × 2025 pay − A, with B
+  used. Without a 2024 salary, the paid figure is kept and counted. My figure is my annualized base, $162,629.
+- **Later hire:** a collected (not fallback) hire year of 2015 or later. I was appointed 1 September 2014.
+  Colleagues whose hire year is only the first-disclosure fallback are reported as a separate count and are
+  not classified.
+
+## F7. Salary compression
+
+**(a) Inversion now.** Among later hires: the number whose 2025 pay is at or above mine, by 2025 rank, with
+the total at each rank. **Decision rule:** "inversion present" if at least one later hire at a lower rank
+(Assistant or Associate) is paid at or above my salary. The number of later-hired Professors at or above
+mine is also reported.
+
+**(b) Same career stage.** Later hires appointed as Assistant Professors in 2015–2022. For k = 3 to 11 years
+after hire, compare their disclosed calendar-year pay in year (hire year + k) with my calendar-year pay in
+(2014 + k), raised by the scale increases between the two years (2022 at 3% and 2023 at 2%).
+- **My pay:** B(y−1)/3 + 2B(y)/3 from my bases. 2016 and 2017 come from F5's deconvolution, 2018 on from
+  Workday. This leaves out the stipend and leave effects. My k = 3 year (2017) includes the unexplained 1 May
+  2017 increase, which works in my favour.
+- **Their pay:** a later hire missing from the year-(hire + k) list but disclosed in a later year earned under
+  $100,000 that year, so is counted as paid below me. Anyone not disclosed in any later year is left out.
+- **Reported:** for each k with at least 5 people, the number compared and the share paid more than me; k
+  values with fewer are pooled.
+- **Decision rule:** "later hires are paid more than I was at the same career stage" if that share is above
+  50% for most of the k values reported.
+
+## F8. Position within the Professor rank
+
+Health colleagues whose 2025 rank is Professor, plus me. **Measure:** 2025 pay minus the 2025 Professor floor
+($154,147), in dollars and as a percentage of the floor-to-T1 span ($154,147 to $210,854).
+**Reported:**
+- the number of Professors;
+- my rank from the bottom;
+- the quartiles of the distance above the floor;
+- the number below me;
+- the same for Professors promoted in 2024–2025, if at least 5 including me (otherwise only the number below
+  me);
+- the Spearman correlation between years in rank and distance above the floor.
+
+**Decision rule:** "at or near the bottom of the rank" if I am among the 3 lowest or in the bottom 10%.
+
 ## Change log
 
 - 2026-12-03: initial version, committed before any analysis was run.
@@ -422,3 +475,4 @@ would also fit one OPA is stated (I report receiving none).
   the two same-day comparators. They appear as Comparator A and Comparator B, and the names were removed
   from earlier entries of this file. `make anomaly-named` builds a named copy of the report in `data/private/`,
   and the name audit now covers both surnames. Earlier commits in the repository's history still contain the names.
+- 2026-12-03: analyses F7–F8 (compression; position within the Professor rank) added at my request, committed before either was run.
