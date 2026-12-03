@@ -207,3 +207,9 @@ Analysis 3 does not run until these are supplied (in `data/private/`):
 ## Change log
 
 - 2026-12-03: initial version, committed before any analysis was run.
+- 2026-12-03, implementation note (not a change of specification): in analysis 4(a) for the promotion
+  group, the model's existing rule that academic groups with fewer than three people are pooled into
+  "Other" is re-applied after the 2025 promotees are dropped. The first run had kept the pooling of
+  the full sample; the independent numpy refit in `anomaly_check.py` disagreed, and the R code was
+  corrected to match the stated model. Uncorrected, the result was 89.6% of prediction (flagged);
+  corrected, 90.2% (not flagged). The corrected value is reported.

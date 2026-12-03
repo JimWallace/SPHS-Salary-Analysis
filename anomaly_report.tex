@@ -16,6 +16,7 @@
 \input{analysis_output/anomaly_results.tex}
 \input{analysis_output/anomaly_cross_report.tex}
 \input{analysis_output/anomaly_cs_scope.tex}
+\input{analysis_output/anomaly_merit.tex}
 \input{analysis_output/promotion_pool_2025.tex}
 % Private: the subject's own 2020 record and ratings (scripts/anomaly_wg2020_self.py)
 \input{data/private/anomaly_wg2020_self.tex}
@@ -31,11 +32,15 @@
 
 \section*{Summary}
 
+The University is likely to say that the gap between my salary and the prediction of its salary anomaly screen (described below) reflects my merit ratings and my lack of Outstanding Performance Awards. The first test of that explanation is a ceiling. Merit ratings are capped at 2.0, and my 2014--2020 average was \MTRMe. Using the Working Group's merit coefficient, comparable Faculty of Health colleagues would have to average \MTReqOneRange\ for merit to account for the gap, depending on the version of the coefficient. That is above the cap. Even if every colleague had averaged 2.0, merit would account for at most \MTMaxRange\ of the \OnemainGap\ gap, leaving \MTLeftOneRange. Across all \MTNSpecs\ specifications, the required average is above 2.0 in \MTAboveRange\ and, in every one, above the highest average reported for any rank in any Faculty (\MTSoft). The promotion-group comparison is the exception: there the required average is \MTReqTwoRange, at the cap.
+
+A second test gives the University its best case: it adds merit and award terms back to the predictions, with the Faculty of Health Professors' average rating (\MTPeerRProf) and the Professors' average number of awards (\MTPeerOPA) from the 2024 Working Group report. On that basis my salary is \MTBestOneRankRange\% of the Faculty of Health prediction and is flagged under \MTBestOneRankFlagN\ of 3 versions of the coefficient. With the recent-promotion indicator (\MTBestRecentRankRange\%) and in the promotion group (\MTBestTwoRankRange\%), it is not flagged. This calculation counts part of merit twice, because the models already include rank and seniority, so it overstates the University's case. Both tests were pre-registered before they were run.
+
 The University and the Faculty Association screen faculty salaries for anomalies with a regression model. The model used in the University's 2020--21 Salary Anomaly Working Group review predicts each person's salary from their career history and flags a salary that is more than \$5{,}000 \emph{and} more than 10\% below its prediction. That model includes each person's average merit rating and number of Outstanding Performance Awards. A model that holds merit ratings constant compares people with similar ratings, so it cannot show a difference in salary that arises from the ratings themselves.
 
 This report runs the same model on public data, without the two rating-based terms, and asks whether my salary would be flagged. Among regular faculty in the Faculty of Health ($n = \OnemainN$ colleagues), my predicted salary is \OnemainFitted; my annualized base salary of \OnemainActual\ is \OnemainRatio\% of that, a difference of \OnemainGap. My salary would be flagged by the screen. It is flagged in \NFlagOne\ of \NSpecsOne\ Faculty of Health specifications. Among the faculty promoted to Professor in 2024 or 2025, adjusted for seniority, my salary is \TwomainRatio\% of its prediction (a difference of \TwomainGap): the first part of the rule is met, the second narrowly is not, and it is flagged in \NFlagTwo\ of \NSpecsTwo\ specifications. The same model fitted to faculty in the Cheriton School of Computer Science ($n = \CmainN$ colleagues) predicts \CmainFitted\ for my record; my salary is \CmainRatio\% of that, and it is flagged in \NFlagC\ of \NSpecsC\ specifications. That fit is less precise (adjusted $R^2 = \CmainAdjRsq\%$), and it describes what Computer Science colleagues with my record are paid, not what I would be paid there.
 
-Under the University's own model, my average merit rating would need to be about \OnemainBreakEven\ units below that of comparable Faculty of Health colleagues (\TwomainBreakEven\ units for the promotion group) to account for these gaps. My own average rating for 2014--2020 was \WRAvg; against the unit average of \WUnitMean, the rating difference accounts for about \WDeficitDollars\ of these gaps. Applied to my 2020 record with my actual ratings, the full model would not have flagged my salary in 2020, but it predicts my salary only at an average rating below the one I received. The analysis is descriptive and does not identify a cause.
+My own average rating for 2014--2020 was \WRAvg; against the unit average of \WUnitMean, the rating difference accounts for about \WDeficitDollars\ of these gaps. Applied to my 2020 record with my actual ratings, the full model would not have flagged my salary in 2020, but it predicts my salary only at an average rating below the one I received. The analysis is descriptive and does not identify a cause.
 
 \section*{Data and Methods}
 
@@ -101,11 +106,82 @@ Specification & $n$ & Fitted & Actual & Gap & Actual/fitted & Flagged & Break-ev
     \label{fig:resid}
 \end{figure}
 
+Promotions take effect on 1 July, so colleagues promoted in 2025 were paid about half of 2025 at their earlier rank, while my figure is a full-year rate. Two pre-registered corrections address this (Table~\ref{tab:halfyear}). The first drops the colleagues whose disclosed rank changed between the 2024 and 2025 lists: \TwohymainPromoted\ from the promotion group, leaving those promoted in 2024, and \OnehymainPromoted\ from the Faculty of Health fit. The second annualizes their pay: their 2024 salary, grown by the May 2025 scale increase (3.6\%), is taken as the January--June rate, and the July--December rate is solved from their 2025 total. In the Faculty of Health, both corrections raise my prediction, and my salary stays flagged (\OnehymaindropRatio\% and \OnehymainannRatio\% of prediction). In the promotion group, my salary is \TwohymaindropRatio\% of the prediction without the 2025 promotees and \TwohymainannRatio\% with their pay annualized. Neither is flagged, and the second is further from the line than the uncorrected \TwomainRatio\%. The annualization ignores the May 2025 merit increase and the four months at the 2024 scale, so it slightly overstates the July--December rate.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrcr}
+\toprule
+Specification & $n$ & Fitted & Actual & Gap & Actual/fitted & Flagged & Break-even R \\
+\midrule
+\csname @@input\endcsname analysis_output/anomaly_table_halfyear.tex
+\bottomrule
+\end{tabular}
+\caption{Corrections for colleagues promoted on 1 July 2025. (a) drops them from the fit; (b) replaces their 2025 pay with the annualized July--December rate. Columns as in Table~\ref{tab:subject}.}
+\label{tab:halfyear}
+\end{table}
+
 \section*{What the Merit Term Does}
 
-The Working Group's model credits each unit of average merit rating with \WGRCoef\ of salary. The public data have no ratings, so the models above attribute none of the gap to them. Dividing each gap by the Working Group's coefficient gives the difference in average rating that would account for it (Table~\ref{tab:subject}, last column). Under the University's own model, my average merit rating would need to be \OnemainBreakEven\ units below that of comparable Faculty of Health colleagues, or \TwomainBreakEven\ units below that of comparable recently promoted Professors, to account for this gap. Across all specifications the figure is \BreakEvenRange\ units. The coefficient is in 2020 dollars; salary scale increases since then would make one unit worth more today, which would lower these figures somewhat.
+The Working Group's model credits each unit of average merit rating with \WGRCoef\ of salary. The public data have no ratings, so the models above attribute none of the gap to them. Dividing each gap by the Working Group's coefficient gives the difference in average rating that would account for it (Table~\ref{tab:subject}, last column). Under the University's own model, my average merit rating would need to be \OnemainBreakEven\ units below that of comparable Faculty of Health colleagues, or \TwomainBreakEven\ units below that of comparable recently promoted Professors, to account for this gap. Across all specifications the figure is \BreakEvenRange\ units. The coefficient is in 2020 dollars; salary scale increases since then make one unit worth more today, which lowers these figures somewhat (next section).
 
 These figures alone do not say what my ratings were (the next section uses them). They say how large a rating difference the Working Group's model would need in order to treat my salary as expected. If the ratings themselves differ for reasons unrelated to performance, a model that controls for them would not detect the resulting salary difference. That is a property of any model that conditions on a rating, and it is the reason this analysis removes the rating-based terms. It is not a claim that the Working Group's model is wrong for the purpose it was built for.
+
+\section*{Testing the Merit Explanation}
+
+The University may say that the gaps above reflect my merit ratings and the absence of Outstanding Performance Awards. Two tests put numbers on that explanation. Both, with their decision rules, were written down and committed before they were run (\texttt{docs/rebuttal\_prereg.md}), and every result is reported. Each test uses three versions of the merit coefficient:
+\begin{itemize}[leftmargin=*,itemsep=0em,topsep=0.2em]
+    \item the 2020 Working Group's \MTRCoefTwenty, fitted to salaries on 1 May 2020;
+    \item that value in 2025 dollars, \MTRCoefScaled. It is scaled by the \MTScalePct\% cumulative scale increase from May 2021 to May 2025 in the salary settlements, including the 2023 Bill 124 reopener. Counting the 2.15\% increase of 1 May 2020 as well would make the increase \MTScalePctIncl\%.
+    \item the 2024 Working Group's \MTRCoefTwentyFour, as published. That model was fitted to the same 2020 salaries, so it too is in 2020 dollars.
+\end{itemize}
+The 2016 Working Group's coefficient was \MTRCoefSixteen\ (2015 dollars). The award coefficients come from the same sources (\MTOPACoefTwenty\ and \MTOPACoefTwentyFour). The ceiling test uses all \MTNSpecs\ specifications of Tables~\ref{tab:subject}, \ref{tab:rank} and~\ref{tab:cs}. My average rating is \MTRMe\ over seven annual entries (\MTRMeAlt\ over five evaluations).
+
+\textbf{Ceiling.} Ratings run from 0 to 2.0. For merit to account for a gap, comparable colleagues must have averaged my rating plus the gap divided by the coefficient. In the Faculty of Health main fit, that is \MTReqOneTwenty, \MTReqOneScaled\ or \MTReqOneTwentyFour, depending on the coefficient. All three are above the cap (Table~\ref{tab:ceiling}). If every colleague had averaged 2.0, merit would account for \MTMaxRange\ of the \OnemainGap\ gap, and \MTLeftOneRange\ would remain. Across the \MTNSpecs\ specifications, the required average is above 2.0 in \MTAboveTwenty, \MTAboveScaled\ and \MTAboveTwentyFour\ of them, and above \MTSoft\ in all of them. \MTSoft\ is the highest average for any rank in any Faculty in the 2024 Working Group report (Arts Professors; Faculty of Health Professors averaged \MTPeerRProf). The exceptions are in the promotion group, whose main fit needs \MTReqTwoRange, and the specification with the smallest gap (\MTSmallestSpec; \MTSmallestGap), which needs \MTReqSmallestRange. In those cases merit at or near the cap could account for the gap.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+& & \multicolumn{3}{c}{Peer average R needed} & \multicolumn{3}{c}{Gap left if peers averaged 2.0} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Specification & Gap & 2020 & Scaled & 2024 & 2020 & Scaled & 2024 \\
+\midrule
+\csname @@input\endcsname analysis_output/anomaly_table_ceiling.tex
+\bottomrule
+\end{tabular}
+\caption{Ceiling test. Peer average R needed $=$ my average (\MTRMe) $+$ gap $\div$ R coefficient. The first row is the most merit can explain, coefficient $\times$ (2.0 $-$ \MTRMe). Columns: the 2020 coefficient (\MTRCoefTwenty), the same in 2025 dollars (scaled, \MTRCoefScaled), and the 2024 coefficient (\MTRCoefTwentyFour). The counts cover every specification of Tables~\ref{tab:subject}, \ref{tab:rank} and~\ref{tab:cs}; the smallest gap is \MTSmallestSpec.}
+\label{tab:ceiling}
+\end{table}
+
+\textbf{Best case for the University.} The second test adds merit and award terms back to the three main predictions. For comparable colleagues it uses values from the 2024 Working Group report instead of assumed ones. The rating is the Faculty of Health average for Professors, \MTPeerRProf\ (Table~5.6), since each prediction uses my 2025 rank. The number of awards is the mean for Professors, \MTPeerOPA\ (Table~5.7, University-wide; the Faculty of Health average across all ranks is \MTHealthOPA, Table~5.8). I have received no awards. The adjustment is the R coefficient times the rating difference plus the award coefficient times the award difference: \MTBestOneRankAdjRange\ depending on the coefficient. Using the unit average of \MTUnitR\ in place of \MTPeerRProf\ makes it \MTBestOneUnitAdjRange.
+
+With the adjustment, my salary is \MTBestOneRankRange\% of the Faculty of Health prediction (Table~\ref{tab:best}). It is flagged under \MTBestOneRankFlagN\ of the 3 coefficients; under the 2025-dollar coefficient it is \MTBestOneScaledRankRatio\%, just above the 90\% line. With the recent-promotion indicator it is \MTBestRecentRankRange\%, and in the promotion group \MTBestTwoRankRange\%. Neither is flagged under any coefficient. With the unit average of \MTUnitR, the Faculty of Health result is \MTBestOneUnitRange\% and flagged under \MTBestOneUnitFlagN\ of 3; the other two are not flagged.
+
+These adjusted figures overstate the University's case. The screen's models were fitted without merit and award terms, so rank, years since hire and lag already carry part of what merit explains. In the Working Group's model, which includes merit, Professors earn \WGPrem\ more than Associate Professors. In the 2025 Faculty of Health fit, which does not, the difference is \FTwentyFivePrem. Subtracting a merit adjustment from a fit of that kind counts that part twice, so the adjusted predictions are lower than a model fitted with ratings would give. The test is therefore conservative for me. It also assumes that I would have been eligible for awards, which requires a rating in the top fifth of the unit.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrcrrc}
+\toprule
+& \multicolumn{4}{c}{Peer R \MTPeerRProf\ (Health Professors)} & \multicolumn{3}{c}{Peer R \MTUnitR\ (unit average)} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-8}
+Coefficient & Adjustment & Prediction & Actual/pred. & Flagged & Adjustment & Actual/pred. & Flagged \\
+\midrule
+\csname @@input\endcsname analysis_output/anomaly_table_bestcase.tex
+\bottomrule
+\end{tabular}
+\caption{Main predictions with merit and award terms added back. Adjustment $=$ R coefficient $\times$ (peer R $-$ \MTRMe) $+$ award coefficient $\times$ (\MTPeerOPA\ $-$ 0), subtracted from the prediction. Flagged: the two-part rule applied to the adjusted prediction. The adjustment double-counts part of merit's effect (see text).}
+\label{tab:best}
+\end{table}
+
+Table~\ref{tab:adj} below is an earlier, simpler version of this calculation. It uses the unit average of \WUnitMean\ and no award term.
 
 \section*{The Full Model Applied to My 2020 Record}
 
@@ -142,7 +218,7 @@ Most of the 2025 change comes with the promotion. Holding years since hire and l
 
 The models above compare people of the same rank, but not people who have held that rank for the same time. I was promoted to Professor in 2025. Each colleague's promotion year was read from the change in title across the 2011--2025 disclosure lists: the first list showing the current rank after a list showing another one. Teaching-stream steps count as promotions. For colleagues hired at their current rank, the hire year is used. For \RankCensN\ colleagues in the main sample the current rank already appears in their first list, and they were not hired at it, so their promotion year is known only to be no later than that list; they enter at that bound, with an indicator. In all, \RankRecentN\ colleagues were promoted in 2024 or 2025 (\RankRecentTwentyFiveN\ in 2025).
 
-Adding years in current rank changes my prediction little (Table~\ref{tab:rank}). Salary rises by \RankYearsCoef\ per year in rank (standard error \RankYearsCoefSE), but years since hire and rank already account for most of it, and my prediction is \OnexrankyearsFitted. An indicator for promotion in 2024 or 2025 has a larger effect: recently promoted colleagues are paid \RecentCoefAbs\ less than others of the same rank and seniority (standard error \RecentCoefSE), and my prediction falls to \OnexrecentFitted. My salary is \OnexrecentRatio\% of that, and it is flagged in all three versions. Part of the indicator reflects the timing of pay: promotions take effect on 1 July, so colleagues promoted in 2025 were paid at their earlier rank for half of the year, while my figure is a full-year rate. The indicator version therefore understates my prediction somewhat.
+Adding years in current rank changes my prediction little (Table~\ref{tab:rank}). Salary rises by \RankYearsCoef\ per year in rank (standard error \RankYearsCoefSE), but years since hire and rank already account for most of it, and my prediction is \OnexrankyearsFitted. An indicator for promotion in 2024 or 2025 has a larger effect: recently promoted colleagues are paid \RecentCoefAbs\ less than others of the same rank and seniority (standard error \RecentCoefSE), and my prediction falls to \OnexrecentFitted. My salary is \OnexrecentRatio\% of that, and it is flagged in all three versions. Part of the indicator reflects the timing of pay: promotions take effect on 1 July, so colleagues promoted in 2025 were paid at their earlier rank for half of the year, while my figure is a full-year rate. The indicator version therefore understates my prediction somewhat. Correcting for this raises it to \OnehyrecentdropFitted\ (dropping 2025 promotees) or \OnehyrecentannFitted\ (annualizing their pay; Table~\ref{tab:halfyear}).
 
 \begin{table}[H]
 \centering
@@ -272,13 +348,13 @@ The estimates agree in size. The Faculty of Health screen gap (\XOneGap) lies wi
     \item Without R scores and Outstanding Performance Awards, this is not the Working Group's full model; that is the question it asks. The adjusted $R^2$ (\OnemainAdjRsq\% in the Faculty of Health, \TwomainAdjRsq\% in the promotion group) is below the Working Group's 91\% because the rating terms are missing, the samples are small, and paid salary is a noisier measure than May 1 base salary.
     \item Paid salary includes stipends and is reduced by sabbaticals and leaves. These are handled only by flags and robustness checks: specification (iii) excludes administrative roles, and (iv) excludes people whose 2025 salary rose by less than the scale increase alone (\LeaveThreshold\%).
     \item Degree and hire years come from public sources and may contain errors. A verification log records the source, quotation and confidence for every value, and robustness checks (vii) and (viii) widen the sample with less certain values.
-    \item For colleagues promoted in 2025, the 2025 salary includes about six months at the Associate Professor rate. My figure is a full-year rate, so this makes the comparison conservative.
+    \item For colleagues promoted in 2025, the 2025 salary includes about six months at the earlier rank, while my figure is a full-year rate. Table~\ref{tab:halfyear} corrects for this in two ways. The corrections strengthen the Faculty of Health result; in the promotion group they leave my salary unflagged.
     \item The samples are small: the standard errors in Table~\ref{tab:coef} (Appendix) are wide, and the predictions should not be read more precisely than the residual standard deviation (\OnemainResidSD\ in the Faculty of Health) allows. The disclosure threshold leaves out some recent and teaching-stream appointments.
 \end{itemize}
 
 \section*{Reproducibility}
 
-\texttt{make anomaly} rebuilds every table, figure and number in this report from the archived disclosure lists (with their SHA-256 hashes), the archived Working Group report, and the collected public-source values; \texttt{make anomaly-verify} rebuilds it twice from scratch and checks that the outputs are identical. The models are fitted in R (base \texttt{lm}). An independent script recomputes my fitted values from the coefficients, refits the main models in Python, recounts the colleagues flagged in the main fit by refitting without each one, and checks that no colleague's name or identifier appears in any output. Colleague-level data stay in a private folder and are not published.
+\texttt{make anomaly} rebuilds every table, figure and number in this report from the archived disclosure lists (with their SHA-256 hashes), the archived Working Group reports, salary settlements, arbitration documents and Memorandum of Agreement (\texttt{data/raw/documents\_manifest.csv}), the parameters taken from them (\texttt{data/rebuttal\_parameters.csv}, each with its table or page), and the collected public-source values; \texttt{make anomaly-verify} rebuilds it twice from scratch and checks that the outputs are identical. The models are fitted in R (base \texttt{lm}). An independent script recomputes my fitted values from the coefficients, refits the main models in Python, recounts the colleagues flagged in the main fit by refitting without each one, and checks that no colleague's name or identifier appears in any output. It also refits the half-year corrections, re-derives the annualized salaries from the inputs, recomputes the ceiling and best-case figures by hand, and confirms the 2024 Working Group's table values in the archived report. The tests in Tables~\ref{tab:halfyear}, \ref{tab:ceiling} and~\ref{tab:best} follow the pre-registration in \texttt{docs/rebuttal\_prereg.md}. Colleague-level data stay in a private folder and are not published.
 
 \newpage
 \appendix
@@ -343,6 +419,9 @@ Rank at hire & As for hire year; disclosed title if first disclosed within one y
 Degree year, highest degree & CVs, faculty pages, thesis repositories, ORCID & Negative lag allowed and flagged \\
 Administrative roles & Faculty pages and UW news; disclosed titles & Confirmed only with dates in 2024--25 \\
 Likely leave & 2025 paid below 2024 paid $\times$ scale-only growth (\LeaveThreshold\%) & Scale increases 4.7\% (May 2024) and 3.6\% (May 2025) \\
+Merit and award coefficients & Working Group reports 2016 (Table 4), 2020 (Table 4), 2024 (Table 6) & Archived with SHA-256 \\
+Peer ratings and awards & 2024 Working Group report, Tables 5.6--5.8 & Values found in the archived PDF at every build \\
+Scale increases, 2020--2025 & Salary settlements 2018--21 and 2021--24; FAUW arbitration brief (2024), Appendix A.14, for the 2023 reopener; FAUW floors and thresholds page & Archived with SHA-256 \\
 \bottomrule
 \end{tabularx}
 \end{table}

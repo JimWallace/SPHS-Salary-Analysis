@@ -135,7 +135,7 @@ def screen_check(spec: str, X: np.ndarray, y: np.ndarray) -> list[str]:
 
 def public_files() -> list[Path]:
     files = [p for d in ("analysis_output", "output", "docs") for p in (ROOT / d).glob("**/*")
-             if p.is_file() and "anomaly" in p.name]
+             if p.is_file() and ("anomaly" in p.name or "rebuttal" in p.name)]
     return files + [ROOT / "anomaly_report.tex"]
 
 
@@ -206,6 +206,67 @@ def name_audit() -> list[str]:
     return ["name audit"] if hits else []
 
 
+def halfyear_check() -> list[str]:
+    """Pre-registered analysis 4: independent refits, and the drop/annualize rules re-derived from the inputs."""
+    errors = []
+    for spec, stage in (("S1_hy_main_drop", 1), ("S1_hy_main_ann", 1), ("S2_hy_main_drop", 2), ("S2_hy_main_ann", 2)):
+        errors += refit(spec, stage, screen=False)
+    inputs = {r["person_id"]: r for r in read(ac.PRIVATE / "anomaly_inputs.csv")}
+    promo = {k for k, r in inputs.items() if r["is_subject"] != "1" and r["promotion_year"] == "2025"
+             and r["promotion_year_source"] == "exact"}
+    samples = read(ac.PRIVATE / "anomaly_model_samples.csv")
+    bad = 0
+    for spec in ("S1_hy_main_drop", "S1_hy_recent_drop", "S2_hy_main_drop"):
+        bad += sum(r["person_id"] in promo for r in samples if r["spec"] == spec)
+    n_ann = 0
+    for spec in ("S1_hy_main_ann", "S1_hy_recent_ann", "S2_hy_main_ann"):
+        for r in samples:
+            if r["spec"] != spec or r["person_id"] not in promo:
+                continue
+            i = inputs[r["person_id"]]
+            want = 2 * float(i["salary_2025"]) - float(i["salary_2024"]) * 1.036 if i["salary_2024"] else float(i["salary_2025"])
+            n_ann += 1
+            bad += abs(float(r["salary"]) - want) > TOL
+    print(f"  half-year rules: {n_ann} annualized rows re-derived; violations {bad}")
+    return errors + (["half-year rules"] if bad else [])
+
+
+def merit_check() -> list[str]:
+    """Pre-registered analyses 1 and 2, recomputed by hand for the main Faculty of Health fit."""
+    rows = read(OUT / "anomaly_merit_tests.csv")
+    res = {r["spec"]: r for r in read(OUT / "anomaly_subject_results.csv")}
+    gap, fitted, actual = (float(res["S1_main"][k]) for k in ("gap", "fitted", "actual"))
+    r_me = (1.25 + 6 * 1.5) / 7
+    scale = 1.01 * 1.03 * 1.02 * 1.047 * 1.036
+    want = {"C20": 27711.54, "C2025": 27711.54 * scale, "C24": 24822.0}
+    opa = {"C20": 3881.91, "C2025": 3881.91 * scale, "C24": 3953.0}
+    peer_opa = 0.19 + 2 * 0.20 + 3 * 0.15 + 4 * 0.10 + 5 * 0.04
+    errors = []
+    for c, rc in want.items():
+        ceil = next(r for r in rows if r["analysis"] == "ceiling" and r["spec"] == "S1_main" and r["coefficient"] == c)
+        best = next(r for r in rows if r["analysis"] == "bestcase_rank" and r["spec"] == "S1_main" and r["coefficient"] == c)
+        req = r_me + gap / rc
+        pred = fitted - rc * (1.70 - r_me) - opa[c] * peer_opa
+        ok = abs(req - float(ceil["required_peer_r"])) < 1e-3 and abs(pred - float(best["adjusted_prediction"])) <= TOL
+        flag = pred - actual > 5000 and actual < 0.9 * pred
+        ok = ok and str(flag) == best["flagged"]
+        print(f"  merit {c:6s} required peer R {req:.4f}; best-case prediction {pred:12,.2f}  {'ok' if ok else 'MISMATCH'}")
+        if not ok:
+            errors.append(f"merit {c}")
+    tables = ac.ROOT / "data" / "raw" / "documents" / "salary-anomaly-working-group-2024_retrieved-2026-12-03.pdf"
+    try:
+        text = subprocess.run(["pdftotext", "-layout", str(tables), "-"], capture_output=True, text=True,
+                              check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        print("  SAWG 2024 table values: pdftotext not available, skipped")
+        return errors
+    need = [r"Professor\s+1\.7\s+1\.76", r"Associate Professor\s+1\.58", r"Average Rs 2014-20\s+24822",
+            r"Number of OPAs\s+3953", r"\n2\s+0\.01\s+0\.10\s+0\.05\s+0\.20"]
+    missing = [n for n in need if not re.search(n, text)]
+    print(f"  SAWG 2024 table values found in the archived PDF: {len(need) - len(missing)} of {len(need)}")
+    return errors + (["SAWG 2024 values"] if missing else [])
+
+
 def main() -> None:
     errors = []
     print("1. Hand check of the subject's fitted values")
@@ -214,6 +275,10 @@ def main() -> None:
     errors += refit("S1_main", 1) + refit("S2_main", 2)
     if any(r["spec"] == "C1_main" for r in read(OUT / "anomaly_subject_results.csv")):
         errors += refit("C1_main", 1, screen=False)
+    print("2b. Half-year promotion pay (pre-registered analysis 4)")
+    errors += halfyear_check()
+    print("2c. Merit tests (pre-registered analyses 1 and 2)")
+    errors += merit_check()
     print("3. Name audit of public outputs")
     errors += name_audit()
     print("4. Row-level audit of public outputs")
