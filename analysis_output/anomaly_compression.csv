@@ -10,5 +10,6 @@ F7b,k5,8,8,undisclosed=0
 F7b,k6,7,5,undisclosed=1
 F7b,pooled_k7_8_9,8,7,undisclosed=0
 F7b,verdict_later_hires_paid_more,11,1,True
+F9,gap_at_hire_vs_growth,7,,gap3=0.1380;their_growth=0.0310;my_growth=0.0394;diff=-0.0084;verdict=narrowing after hire;dollar_theirs=4774;dollar_mine=5071;dollar_diff=-218;dollar_verdict=gap set at hire
 F8,professors,28,1,q1=55421;q2=67122;q3=92939
 F8,at_or_near_bottom,,,True
