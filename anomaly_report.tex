@@ -22,6 +22,7 @@
 \input{analysis_output/anomaly_merit.tex}
 \input{analysis_output/anomaly_replay.tex}
 \input{analysis_output/anomaly_followup.tex}
+\input{analysis_output/anomaly_compression.tex}
 % Private named build only (make anomaly-named): replaces the pseudonyms with the names.
 \ifdefined\UseRealNames\input{data/private/comparator_names.tex}\fi
 \input{analysis_output/promotion_pool_2025.tex}
@@ -46,6 +47,8 @@ A second test gives the University its best case: it adds merit and award terms 
 A third pre-registered test asks what each part of the explanation is worth in my own pay. It replays my salary from hire under the Memorandum of Agreement's rules and changes one thing at a time. Rating my parental-leave year at my prior average changes nothing, because every rating I received from 2015 on was 1.5. Raising each rating below the unit average of \RPUnit\ to \RPUnit\ adds \RPDiffB\ to my 1 May 2025 base salary, setting each rating to the Faculty of Health average for my rank adds \RPDiffC, and giving me the expected number of awards for an Associate Professor adds \RPDiffD. Together, the largest combination adds \RPDiffABD\ to my base and \RPPayLoABD\ to \RPPayHiABD\ in pay through November 2026. The replay misses my actual 2025 salary by \RPValAbsPct\%, which fails its pre-registered 2\% check, because of an increase before 2019 that my records do not explain. From 2018 on, where every record exists, it is within \RPPostAbsPct\%.
 
 A set of follow-up tests asks why I sit so far below the Professors promoted on the same day, using the same replay and specifications committed before they were run. Ratings move in steps of 0.05, not 0.25, because the overall rating is a weighted average of three component ratings (13.5.5). Had every rating I received been one step higher (1.75 rather than 1.5), my 1 May 2025 base would be \FUBOneNoneDiff\ higher without awards. If 1.75 also placed me in the top fifth of my unit, so that I was considered for awards, it would be \FUBOneUpDiff\ to \FUBOneExpDiff\ higher. Granting the teaching reconsideration I requested in 2025 is worth \FUBThreeNoneDiff. Replaying my salary with the average of the rating and award paths that the public disclosures imply for \FUNameOne\ and \FUNameTwo\ raises my 2025 base by \FURatedAvgDiff\ and my pay through November 2026 by \FURatedAvgPay. Using only the years in which those paths can be inferred reliably, it raises my base by \FURatedAvgCleanDiff. Most of my gap to \FUNameTwo\ was already present on 1 May 2018. My 2017 increase was \FUExcessSeventeen\ larger than the rules produce, which is \FUFiveVerdict\ with a one-time permanent adjustment as pre-registered.
+
+Two further tests use only public disclosures and the published salary floors, without any regression model or merit rating; both were committed before they were run. First, colleagues in the Faculty of Health hired after me are paid more than I was at the same point in my career: in \CPKMajority\ of the \CPKReported\ career stages with enough colleagues to report, most later hires were paid more than my pay at that stage, carried forward by the scale increases, and \CPLaterAssocAbove\ of \CPLaterAssoc\ later-hired Associate Professors are paid at or above my Professor's salary today. Second, among the \CPProfN\ Professors in the Faculty of Health, my salary is the \ifnum\CPMyRank=1 lowest\else \CPMyRank\textsuperscript{th} lowest\fi: \CPMyDist\ above the Professor floor, against a median of \CPQTwo.
 
 The University and the Faculty Association screen faculty salaries for anomalies with a regression model. The model used in the University's 2020--21 Salary Anomaly Working Group review predicts each person's salary from their career history and flags a salary that is more than \$5{,}000 \emph{and} more than 10\% below its prediction. That model includes each person's average merit rating and number of Outstanding Performance Awards. A model that holds merit ratings constant compares people with similar ratings, so it cannot show a difference in salary that arises from the ratings themselves.
 
@@ -353,6 +356,32 @@ Comparator & Gap, 1 May 2025 & Starting base & Ratings & Awards & Other & Not sp
 For \FUNameTwo, nearly all of the \FUGapTwo\ gap was already present at the start of the reliable years (1 May 2018). That difference includes service before my appointment and earlier increases that the disclosures cannot split. For \FUNameOne, the gap of \FUGapOne\ cannot be split.
 
 \textbf{Rated like my comparators.} Replaying my salary with each same-day comparator's inferred rating and award path in place of mine, in the years where theirs can be inferred, gives these differences in my 1 May 2025 base: \FURatedOneDiff\ with \FUNameOne's path and \FURatedTwoDiff\ with \FUNameTwo's (\FURatedTwoCleanDiff\ using only reliable years). With their average, it is \FURatedAvgDiff, and \FURatedAvgPay\ in pay through November 2026; using only reliable years, \FURatedAvgCleanDiff. The average is larger than either path alone because, in a year where only one comparator's path can be inferred, that path is used. The full-path figures depend heavily on low-confidence years, so the reliable-year figure is the safer one.
+
+\section*{Compression and Position in Rank}
+
+The tests in this section use no regression model and no merit rating. They compare my salary directly with the public disclosures of tenure-stream colleagues in the Faculty of Health, and with the floor and first threshold the Faculty Association publishes for each rank. Both were committed before they were run (\texttt{docs/rebuttal\_prereg.md}, F7 and F8). Colleagues appear only in counts, shares and quartiles, and no figure covers fewer than five colleagues. Pay of colleagues promoted on 1 July 2025 is annualized as in correction (b) above; mine is my annualized base, \RPActualLast.
+
+\textbf{Colleagues hired after me (compression).} I was appointed on 1 September 2014. \CPLaterN\ tenure-stream colleagues in the Faculty of Health have a recorded appointment in 2015 or later; \CPFallback\ more have only an estimated appointment year and are not classified. Of the later hires, \CPLaterAssocAbove\ of \CPLaterAssoc\ Associate Professors, and \CPLaterAsstAbove\ of \CPLaterAsst\ Assistant Professors, are paid at or above my salary as a Professor. Under the pre-registered rule, an inversion is \CPInversion: colleagues appointed after me, at a lower rank, are paid more than I am.
+
+The second comparison sets each colleague appointed as an Assistant Professor from 2015 to 2022 (\CPCohortN, of whom \CPUnmatched\ could not be matched to the disclosures) against me at the same number of years after appointment. My pay for that year is carried forward to theirs by the scale increases in between, so the comparison is in the same year's dollars. A colleague not on the disclosure list that year, but on a later one, was paid under \$100{,}000 and is counted as paid less than me. My pay in my third year (2017) includes the unexplained increase of that year, which is in my favour.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabular}{lrrrr}
+\toprule
+Years after appointment & Colleagues compared & Paid more than me & Share & Not disclosed that year \\
+\midrule
+\csname @@input\endcsname analysis_output/anomaly_table_compression.tex
+\bottomrule
+\end{tabular}
+\caption{Colleagues appointed as Assistant Professors in the Faculty of Health from 2015 to 2022, compared with me at the same number of years after appointment, in the same year's dollars. Stages with fewer than five colleagues are pooled.}
+\label{tab:compression}
+\end{table}
+
+In \CPKMajority\ of the \CPKReported\ stages reported separately, most later hires were paid more than I was at the same stage (Table~\ref{tab:compression}). Under the pre-registered rule (more than half paid more, in most of the stages reported), later hires \CPStageVerdict\ paid more than I was at the same career stage. This compares salaries, not performance: it does not show why the later hires are paid more, and a starting salary set by the market at the time of hiring is the usual reason. The Memorandum provides an anomalies fund ``to correct individual salary anomalies'' (13.3.3(d)).
+
+\textbf{Position within the Professor rank.} The 2025 Professor floor is \CPFloor\ and the first threshold \CPTOne. Among the \CPProfN\ Professors in the Faculty of Health, including me, my salary is \ifnum\CPMyRank=1 the lowest\else the \CPMyRank\textsuperscript{th} lowest\fi: \CPMyDist\ above the floor, or \CPMyDistPct\% of the way from the floor to the threshold. The quartiles of that distance are \CPQOne, \CPQTwo\ and \CPQThree\ (\CPQOnePct\%, \CPQTwoPct\% and \CPQThreePct\%). Time in rank matters (the Spearman correlation between years as Professor and distance above the floor is \CPRho), and I was promoted in 2025, but \ifnum\CPRecentReport=1 among the \CPRecentN\ Professors promoted in 2024 or 2025, including me, \CPRecentBelow\ are paid less than I am\else too few were promoted in 2024 or 2025 to report that group separately\fi. Under the pre-registered rule (among the three lowest, or in the bottom 10\%), my salary \CPBottom\ at or near the bottom of the rank.
 
 \section*{The Full Model Applied to My 2020 Record}
 

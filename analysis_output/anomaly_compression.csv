@@ -1,0 +1,14 @@
+analysis,item,n,count,value
+F7a,later_hires_assistant,7,0,
+F7a,later_hires_associate,10,5,
+F7a,later_hires_professor,0,0,
+F7a,fallback_hire_year_not_classified,14,,
+F7a,inversion_present,,,True
+F7b,k3,10,8,undisclosed=1
+F7b,k4,8,6,undisclosed=0
+F7b,k5,8,8,undisclosed=0
+F7b,k6,7,5,undisclosed=1
+F7b,pooled_k7_8_9,8,7,undisclosed=0
+F7b,verdict_later_hires_paid_more,11,1,True
+F8,professors,28,1,q1=55421;q2=67122;q3=92939
+F8,at_or_near_bottom,,,True
