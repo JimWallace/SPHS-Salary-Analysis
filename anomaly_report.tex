@@ -17,6 +17,7 @@
 \input{analysis_output/anomaly_cross_report.tex}
 \input{analysis_output/anomaly_cs_scope.tex}
 \input{analysis_output/anomaly_merit.tex}
+\input{analysis_output/anomaly_replay.tex}
 \input{analysis_output/promotion_pool_2025.tex}
 % Private: the subject's own 2020 record and ratings (scripts/anomaly_wg2020_self.py)
 \input{data/private/anomaly_wg2020_self.tex}
@@ -35,6 +36,8 @@
 The University is likely to say that the gap between my salary and the prediction of its salary anomaly screen (described below) reflects my merit ratings and my lack of Outstanding Performance Awards. The first test of that explanation is a ceiling. Merit ratings are capped at 2.0, and my 2014--2020 average was \MTRMe. Using the Working Group's merit coefficient, comparable Faculty of Health colleagues would have to average \MTReqOneRange\ for merit to account for the gap, depending on the version of the coefficient. That is above the cap. Even if every colleague had averaged 2.0, merit would account for at most \MTMaxRange\ of the \OnemainGap\ gap, leaving \MTLeftOneRange. Across all \MTNSpecs\ specifications, the required average is above 2.0 in \MTAboveRange\ and, in every one, above the highest average reported for any rank in any Faculty (\MTSoft). The promotion-group comparison is the exception: there the required average is \MTReqTwoRange, at the cap.
 
 A second test gives the University its best case: it adds merit and award terms back to the predictions, with the Faculty of Health Professors' average rating (\MTPeerRProf) and the Professors' average number of awards (\MTPeerOPA) from the 2024 Working Group report. On that basis my salary is \MTBestOneRankRange\% of the Faculty of Health prediction and is flagged under \MTBestOneRankFlagN\ of 3 versions of the coefficient. With the recent-promotion indicator (\MTBestRecentRankRange\%) and in the promotion group (\MTBestTwoRankRange\%), it is not flagged. This calculation counts part of merit twice, because the models already include rank and seniority, so it overstates the University's case. Both tests were pre-registered before they were run.
+
+A third pre-registered test asks what each part of the explanation is worth in my own pay. It replays my salary from hire under the Memorandum of Agreement's rules and changes one thing at a time. Rating my parental-leave year at my prior average changes nothing, because every rating I received from 2015 on was 1.5. Raising each rating below the unit average of \RPUnit\ to \RPUnit\ adds \RPDiffB\ to my 1 May 2025 base salary, setting each rating to the Faculty of Health average for my rank adds \RPDiffC, and giving me the expected number of awards for an Associate Professor adds \RPDiffD. Together, the largest combination adds \RPDiffABD\ to my base and \RPPayLoABD\ to \RPPayHiABD\ in pay through November 2026. The replay misses my actual 2025 salary by \RPValAbsPct\%, which fails its pre-registered 2\% check, because of an increase before 2019 that my records do not explain. From 2018 on, where every record exists, it is within \RPPostAbsPct\%.
 
 The University and the Faculty Association screen faculty salaries for anomalies with a regression model. The model used in the University's 2020--21 Salary Anomaly Working Group review predicts each person's salary from their career history and flags a salary that is more than \$5{,}000 \emph{and} more than 10\% below its prediction. That model includes each person's average merit rating and number of Outstanding Performance Awards. A model that holds merit ratings constant compares people with similar ratings, so it cannot show a difference in salary that arises from the ratings themselves.
 
@@ -183,9 +186,59 @@ Coefficient & Adjustment & Prediction & Actual/pred. & Flagged & Adjustment & Ac
 
 Table~\ref{tab:adj} below is an earlier, simpler version of this calculation. It uses the unit average of \WUnitMean\ and no award term.
 
+\section*{What Each Claim Is Worth}
+
+The tests above use the Working Group's regression coefficients. This section uses the salary rules instead. It replays my base salary from my appointment on 1 September 2014 at \RPStart, applying on each 1 May the scale increase from the salary settlement and a selective increase equal to my rating times the Faculty's dollar value of a rating of 1.0 (Memorandum of Agreement 13.3). It then changes one part of the University's explanation at a time and reports how much my 1 May 2025 base salary and my pay through 30 November 2026 would have changed. The specification, including the order of the changes, was committed before the replay was run (\texttt{docs/rebuttal\_prereg.md}, analysis 3).
+
+\textbf{Inputs.} My ratings are 1.25 for 2014 and 1.5 for every year from 2015 to 2025; each year's rating governs the increase of the following 1 May. I have received no awards. My pay records from 1 May 2019 on are the University's own compensation records; for earlier years I have the offer of appointment but no salary letters. The dollar value of a rating of 1.0 is backed out of my own annual increases where those records exist (2019--2025: \RPKOwnMin\ to \RPKOwnMax\ of the selective increase unit). For 2015--2018 it is the public approximation from the 2024 Working Group's Table~5.9 (\RPKPublic\ of the unit), as pre-registered. My first increase is prorated for the \RPProration\ of 2014 that I served (13.4.3). Parental leave carries full increases (13.4.2). My salary was below the first threshold, the lowest of which was \RPTOne, in every year and every scenario, so no rating was reduced for salary level. My promotions to Associate Professor (1 July 2019) and Professor (1 July 2025) carried no increase, and my salary was above the new rank's floor both times.
+
+\textbf{Does the replay reproduce my salary?} The pre-registered check runs from appointment to 2025 using only the public approximation, and passes if it lands within 2\% of my actual 1 May 2025 base salary. It lands at \RPValLast\ against \RPActualLast, \RPValPct\%, so it \RPValPass\ the check (Table~\ref{tab:replay}). The whole miss is already present on 1 May 2018 (\RPGapEighteen, or \RPGapEighteenPct\%), before my compensation records begin, and it stays roughly constant after that. My public disclosures place most of it in an increase on or about 1 May 2017 that the published rules do not produce and that I cannot document. A \$500 salary adjustment I recall, in a year I cannot place, accounts for at most \RPFiveHundred\ of it. As a check added after seeing this result, and labelled as such, the same replay started from my documented 1 May 2018 base lands at \RPPostLast, \RPPostPct\%. The replay therefore reproduces my salary where my records exist. The unexplained pre-2019 increase does not affect the values below: each one is the difference between two replays that both contain it, and below the first threshold the rules are linear in the rating.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+& & \multicolumn{3}{c}{Replay from appointment (pre-registered)} & From 2018 & \multicolumn{2}{c}{Value of R $=$ 1.0 (SIU)} \\
+\cmidrule(lr){3-5}\cmidrule(lr){7-8}
+1 May & Actual & Replay & Difference & \% & (post hoc) & Public & Own raises \\
+\midrule
+\csname @@input\endcsname analysis_output/anomaly_table_replay.tex
+\bottomrule
+\end{tabular}
+\caption{The salary replay against my actual base salary on 1 May of each year. Actual: base salary after every 1 May change; none is available before 2018. The pre-registered replay uses the public approximation (\RPKPublic\ of the selective increase unit) in every year. The post hoc replay starts from my 1 May 2018 base. Public: SIU $\times$ \RPPH\ $\div$ \RPRbar, from the 2024 Working Group's Tables 5.6 and 5.9. Own raises: (increase $-$ scale as paid) $\div$ my rating. The 2022 replay includes the 2\% Bill 124 reopener for 2022, which was added to my salary in 2023.}
+\label{tab:replay}
+\end{table}
+
+\textbf{The claims.} Each scenario changes one thing; the chains add them in the pre-registered order (Table~\ref{tab:claims}).
+\begin{itemize}[leftmargin=*,itemsep=0em,topsep=0.2em]
+    \item \textbf{(a) Parental leave.} The rating for \RPLeaveEval, the year of my parental leave, is replaced by the average of my three previous ratings (13.5.4(b)), which is \RPLeavePrev. My rating that year was also 1.5, so the change is \RPDiffA. The leave did not lower my rating.
+    \item \textbf{(b) Unit average.} Every rating below \RPUnit\ is raised to \RPUnit. My base salary on 1 May 2025 would be \RPDiffB\ higher.
+    \item \textbf{(c) Health average for my rank} (1.52 as Assistant Professor, 1.58 as Associate Professor, from the 2024 Working Group's Table~5.6). My base would be \RPDiffC\ higher. This is an alternative to (b), not an addition.
+    \item \textbf{(d) Expected awards.} I am given the mean number of Outstanding Performance Awards for Associate Professors (\RPPeerOPA, Table~5.7), as a fractional award on 1 May \RPOPAYear, after my highest-rated year from 2014 to 2020. It is worth \RPOPAAward\ when awarded and \RPDiffD\ by 2025. Adding the rate at which awards are made under the Memorandum for 2021--2025 makes it \RPDiffDSens. Awards go to the top fifth of each unit, so this assumes I would have been eligible.
+    \item \textbf{(e) The 1.60 target.} Under 13.3.3(b) the dollar value of a rating is the Faculty's pool divided by the sum of ratings, so holding the average rating down raises the value of each point in proportion and does not change the money available. The target affects a person only through their rating relative to others. Measuring that requires the distribution of ratings with and without the target, which is not available, so this claim is not valued.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabular}{lrr}
+\toprule
+Scenario & Base salary, 1 May 2025 & Pay through 30 Nov 2026 \\
+\midrule
+\csname @@input\endcsname analysis_output/anomaly_table_claims.tex
+\bottomrule
+\end{tabular}
+\caption{What each claim is worth: the difference from the replay of my actual ratings. Pay through 30 November 2026 is the monthly base-salary difference summed from May 2015, carried forward after 1 May 2025 by the 2.6\% scale increase only. The higher figure counts every month at full pay. The lower one assumes no pay during May--July 2022 and 85\% pay for eight months of sabbatical, the largest reductions possible until the leave dates and pay rates are confirmed. No interest, pension or tax effects are included.}
+\label{tab:claims}
+\end{table}
+
+Taken together, the University's explanation as specified here (ratings at the unit average, plus the expected awards) is worth \RPDiffABD\ of my 1 May 2025 base salary, and \RPPayLoABD\ to \RPPayHiABD\ in pay through November 2026. These values are smaller than every gap the screen found above (\GapRangeOne\ in the Faculty of Health, \GapRangeTwo\ in the promotion group), but the two are not directly comparable: the gaps compare me with colleagues, and the replay compares me with myself under different ratings. Two limits apply. The values use my ratings as recorded; they do not test whether those ratings were fair. And for 2015--2018 they use the public approximation of a rating's value; if the Faculty's value was higher in those years, as the unexplained increase might suggest, the claims are worth somewhat more in those years than shown.
+
 \section*{The Full Model Applied to My 2020 Record}
 
-The Working Group's fitted equation can be applied to one person's record, as its own worked example does. On 1 May 2020 I was an Associate Professor in Health, hired as an Assistant Professor in 2014, with a doctorate in 2012, \WOPA\ Outstanding Performance Awards, and an average merit rating of \WRAvg\ over \WRN\ years. The equation predicts a base salary of \WFitted. My 1 May 2020 base salary is not public. The 2020 disclosure gives pay for the calendar year, which combines four months at the previous rate and eight at the new one, so my base lies between \WBaseLo\ (no increase on 1 May 2020) and \WBaseHi\ (a 10\% increase). The 2021 figure is not used because it includes a parental leave.
+The Working Group's fitted equation can be applied to one person's record, as its own worked example does. On 1 May 2020 I was an Associate Professor in Health, hired as an Assistant Professor in 2014, with a doctorate in 2012, \WOPA\ Outstanding Performance Awards, and an average merit rating of \WRAvg\ over \WRN\ years. The equation predicts a base salary of \WFitted. My 1 May 2020 base salary is not public. The 2020 disclosure gives pay for the calendar year, which combines four months at the previous rate and eight at the new one, so my base lies between \WBaseLo\ (no increase on 1 May 2020) and \WBaseHi\ (a 10\% increase). My compensation records, obtained since, show it was \RPActualTwenty, inside that range. The 2021 figure is not used because it includes a parental leave.
 
 My salary was therefore \WGapLo\ to \WGapHi\ below the prediction, or \WRatioLo\% to \WRatioHi\% of it. The first part of the rule is met and the second is not: the full model would not have flagged my salary in 2020. The model would predict my actual salary only with an average rating of \WRMatchLo\ to \WRMatchHi, below the \WRAvg\ I received, so part of the 2020 shortfall is not explained by my ratings even under the full model. (Averaging over five evaluations rather than seven years gives an average of \WRAvgAlt\ and a prediction of \WFittedAlt.)
 

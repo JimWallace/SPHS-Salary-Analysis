@@ -213,3 +213,23 @@ Analysis 3 does not run until these are supplied (in `data/private/`):
   the full sample; the independent numpy refit in `anomaly_check.py` disagreed, and the R code was
   corrected to match the stated model. Uncorrected, the result was 89.6% of prediction (flagged);
   corrected, 90.2% (not flagged). The corrected value is reported.
+- 2026-12-03, implementation notes for analysis 3 (not changes of specification). These choices were
+  coded before the first run and none was changed after the results were seen:
+  - v_t: source 1 is not available (no salary letters). Source 2 (my own increases, decomposed with the
+    scale as paid on the date: 1% in 2022 and 2023 before the reopener) is used for 2019--2025, the years
+    with Workday records. Source 3 (public approximation) is used for 2015--2018, where my increases
+    cannot be decomposed. Validation uses source 3 in every year, as specified.
+  - Each evaluation year's rating governs the increase of the following 1 May; my first increase
+    (1 May 2015) is prorated by 4/12 for September--December 2014 (MoA 13.4.3, quoted from the archived
+    MoA).
+  - Inputs used: starting salary $87,000 and start date 1 September 2014 (the Dean's offer emails,
+    February 2014; start date confirmed by me); Workday compensation events 1 May 2019 to 1 May 2026;
+    promotions on 1 July 2019 and 1 July 2025 with no increase (my statement); the 2015--2018 settlement
+    (a scan; read by OCR, text archived).
+  - (c) uses my rank on 1 May of the salary year. (d)'s sensitivity is applied to salary years 2021--2025.
+  - Leave dates and pay fractions have not been supplied, so pay lost is reported as a range: every month
+    at full pay, and the largest reduction for the parental leave (May--July 2022 at no pay) and the
+    sabbatical (eight months at 85%).
+- 2026-12-03, post hoc (added after seeing the validation result, labelled as such in the report): the
+  pre-registered validation from hire missed by more than 2%. A second replay from my documented 1 May
+  2018 base, with the same public v_t, is reported alongside it.

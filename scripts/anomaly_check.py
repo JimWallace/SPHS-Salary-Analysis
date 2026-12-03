@@ -22,6 +22,7 @@ Exits non-zero if any check fails.
 from __future__ import annotations
 
 import csv
+import math
 import re
 import subprocess
 import sys
@@ -267,6 +268,46 @@ def merit_check() -> list[str]:
     return errors + (["SAWG 2024 values"] if missing else [])
 
 
+def replay_check() -> list[str]:
+    """Pre-registered analysis 3, recomputed in closed form from hand-entered public values."""
+    scale = {2015: .0195, 2016: .0195, 2017: .015, 2018: .02, 2019: .0215, 2020: .0215, 2021: .01, 2022: .03,
+             2023: .02, 2024: .047, 2025: .036}
+    siu = {2015: 3714, 2016: 3786, 2017: 3843, 2018: 3920, 2019: 4004, 2020: 4090, 2021: 4131, 2022: 4172,
+           2023: 4214, 2024: 4538, 2025: 4701}
+    k_pub = (0.25 + 0.25 * 0.98 + 0.5 * 0.73) / (1.61 - 0.75 * 0.25 - 1.25 * 0.02)
+    paid = {**scale, 2022: .01, 2023: .01}
+    hist = [h for h in read(ac.PRIVATE / "subject_salary_history.csv") if h["reason"] == "Annual Salary Increase"]
+    v = {t: siu[t] * k_pub for t in siu}
+    for h in hist:
+        t = int(h["effective_date"][:4])
+        if t in siu:
+            v[t] = (float(h["base_after"]) - float(h["base_before"]) * (1 + paid[t])) / 1.5
+    grow = lambda t: math.prod(1 + scale[s] for s in range(t + 1, 2026))
+    pro = {t: (4 / 12 if t == 2015 else 1.0) for t in siu}
+    r_old = {t: (1.25 if t == 2015 else 1.5) for t in siu}
+    b = sum((1.60 - r_old[t]) * pro[t] * v[t] * grow(t) for t in siu)
+    d = 0.57 * siu[2021] * grow(2021)
+    base = 87000.0
+    for t in sorted(siu):
+        base = base * (1 + scale[t]) + 1.5 * k_pub * siu[t] * (pro[t] if t > 2015 else 1.25 / 1.5 * pro[t])
+    val = (base - 162628.83) / 162628.83
+    rows = {r["key"]: r for r in read(OUT / "anomaly_replay.csv") if r["kind"] == "claim"}
+    path = {r["key"]: r for r in read(OUT / "anomaly_replay.csv") if r["kind"] == "path"}
+    got_val = (float(path["2025"]["replay_public"]) - 162628.83) / 162628.83
+    checks = [("(b) 2025", b, float(rows["b"]["diff2025"])), ("(d) 2025", d, float(rows["d"]["diff2025"])),
+              ("(a) 2025", 0.0, float(rows["a"]["diff2025"])), ("validation %", 100 * val, 100 * got_val)]
+    errors = []
+    for name, want, got in checks:
+        ok = abs(want - got) < 1.0
+        print(f"  replay {name:13s} closed form {want:12,.2f} vs script {got:12,.2f}  {'ok' if ok else 'MISMATCH'}")
+        if not ok:
+            errors.append(f"replay {name}")
+    ocr = (ac.ROOT / "data" / "raw" / "documents" / "salary-settlement-2015-2018_ocr.txt").read_text(encoding="utf-8")
+    found = all(re.search(p, ocr) for p in (r"May 1,\s*2015\s+1\.95%", r"May 1,\s*2016\s+1\.95%", r"May 1,\s*2017\s+1\.50%"))
+    print(f"  2015-2018 scale increases found in the archived OCR text: {'yes' if found else 'NO'}")
+    return errors + ([] if found else ["2015-2018 scale"])
+
+
 def main() -> None:
     errors = []
     print("1. Hand check of the subject's fitted values")
@@ -279,6 +320,8 @@ def main() -> None:
     errors += halfyear_check()
     print("2c. Merit tests (pre-registered analyses 1 and 2)")
     errors += merit_check()
+    print("2d. Salary replay (pre-registered analysis 3)")
+    errors += replay_check()
     print("3. Name audit of public outputs")
     errors += name_audit()
     print("4. Row-level audit of public outputs")
