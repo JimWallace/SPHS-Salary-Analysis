@@ -504,3 +504,12 @@ growth after 2017 unaffected.
   and the name audit now covers both surnames. Earlier commits in the repository's history still contain the names.
 - 2026-12-03: analyses F7–F8 (compression; position within the Professor rank) added at my request, committed before either was run.
 - 2026-12-03, post hoc: F9 (gap at hire versus growth since) added at my request after F7 was seen; committed before F9 was run.
+- 2026-12-03, post hoc, after F9's first result was seen. F9 found "narrowing after hire": my real growth was
+  3.94% a year against a median of 3.10%. Selective increases are a dollar amount per rating point
+  (13.3.3(b)), so at equal ratings the lower salary grows faster in percentage terms while the dollar gap
+  stays the same. F9's percentage rule is kept and its result reported as found. Added, and labelled post hoc
+  in the report: the same comparison in dollars. For each colleague, the median annual real-dollar increase
+  from k = 3 to k_last (scale removed, in 2025 dollars), theirs against mine over the matching span.
+  Decision rule: "gap set at hire" if the median difference is within ±0.1 of a 2025 selective increase unit
+  ($470) a year; "widening" if above; "narrowing" if below.
+
