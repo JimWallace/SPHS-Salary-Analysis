@@ -384,6 +384,33 @@ Health colleagues whose 2025 rank is Professor, plus me. **Measure:** 2025 pay m
 
 **Decision rule:** "at or near the bottom of the rank" if I am among the 3 lowest or in the bottom 10%.
 
+## F9. Gap at hire versus growth since (post hoc)
+
+**Post hoc:** added at my request after F7's results were seen, to test the reply that later hires were "more
+deserving" of their pay. Written and committed before F9 was run.
+
+**Who.** F7(b)'s cohort (Assistant Professors appointed 2015–2022 with a collected hire year) who are
+disclosed in year hire + 3 and in a later year at least two years after that (k_last ≥ 5, the latest
+disclosed year up to 2025).
+
+**Measures, for each colleague (my pay as in F7(b)):**
+- **Gap at k = 3:** their pay in year hire + 3 against mine in 2017, carried forward to their year by the
+  scale increases, as a percentage of mine.
+- **Growth since:** annual growth from k = 3 to k_last, after removing the scale increases over the same
+  calendar years. Mine is computed the same way over 2017 to 2014 + k_last. This leaves mostly merit
+  increases, awards and other selective changes. Leave in their disclosed pay lowers their growth.
+
+**Reported (only with at least 5 colleagues):** the number of colleagues, the median gap at k = 3, the median
+annual growth (theirs and mine over the matching spans), and the median difference in annual growth.
+
+**Decision rule:**
+- "gap set at hire" if the median difference in annual growth is within ±0.5 percentage points a year;
+- "widening after hire" if it is above +0.5;
+- "narrowing after hire" if it is below −0.5.
+
+My k = 3 year (2017) includes that year's unexplained increase, which raises my k = 3 pay and leaves my
+growth after 2017 unaffected.
+
 ## Change log
 
 - 2026-12-03: initial version, committed before any analysis was run.
@@ -476,3 +503,4 @@ Health colleagues whose 2025 rank is Professor, plus me. **Measure:** 2025 pay m
   from earlier entries of this file. `make anomaly-named` builds a named copy of the report in `data/private/`,
   and the name audit now covers both surnames. Earlier commits in the repository's history still contain the names.
 - 2026-12-03: analyses F7–F8 (compression; position within the Professor rank) added at my request, committed before either was run.
+- 2026-12-03, post hoc: F9 (gap at hire versus growth since) added at my request after F7 was seen; committed before F9 was run.
