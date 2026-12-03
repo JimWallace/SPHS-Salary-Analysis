@@ -411,6 +411,24 @@ annual growth (theirs and mine over the matching spans), and the median differen
 My k = 3 year (2017) includes that year's unexplained increase, which raises my k = 3 pay and leaves my
 growth after 2017 unaffected.
 
+## F10. Inflation check on F7(b) (post hoc)
+
+**Post hoc:** added at my request after F7–F9 were seen. Written and committed before F10 was run.
+
+**Source.** Statistics Canada Table 18-10-0005-01, Consumer Price Index, annual average, Canada, all-items
+(2002 = 100), archived with its SHA-256. Calendar-year averages, to match calendar-year disclosed pay.
+
+**Specification.** F7(b) exactly as before, except that my pay in year (2014 + k) is carried forward to their
+year by the CPI ratio (theirs ÷ mine) instead of by the scale increases. Everything else is unchanged:
+cohort, k range, treatment of undisclosed years, minimum cell and pooling.
+
+**Reported:**
+- F7(b)'s table and verdict under the CPI adjustment, beside the original;
+- cumulative scale increases against cumulative CPI growth, 2014–2025 and 2017–2025.
+
+**Decision rule:** the F7(b) verdict is "robust to inflation" if it is the same under both adjustments. F7(b)'s
+original result stands either way, and both are reported.
+
 ## Change log
 
 - 2026-12-03: initial version, committed before any analysis was run.
@@ -512,4 +530,4 @@ growth after 2017 unaffected.
   from k = 3 to k_last (scale removed, in 2025 dollars), theirs against mine over the matching span.
   Decision rule: "gap set at hire" if the median difference is within ±0.1 of a 2025 selective increase unit
   ($470) a year; "widening" if above; "narrowing" if below.
-
+- 2026-12-03, post hoc: F10 (CPI check on F7(b)) added at my request after F7–F9 were seen; committed before F10 was run.
