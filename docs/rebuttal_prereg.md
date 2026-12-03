@@ -361,3 +361,32 @@ would also fit one OPA is stated (I report receiving none).
   pre-registered validation from hire missed by more than 2%. A second replay from my documented 1 May
   2018 base, with the same public v_t, is reported alongside it.
 - 2026-12-03: follow-up analyses F1–F5 added, committed before any of them was run.
+- 2026-12-03, implementation notes for F1–F5, written after your reply and before any F analysis was run
+  (none changes a decision rule):
+  - **Inputs.** You confirmed that the same-day comparators are Meyer and Majowicz (promoted 1 July 2025).
+    The other listed inputs are not available. So (b2) is reported as not run; (b3) uses the proposed
+    mapping (the 2023–2024 review governs the 1 May 2025 and 2026 increases), with 1 May 2024 and 2025
+    as a sensitivity.
+  - **Leave terms from my own disclosures.** Comparing my disclosed pay with my Workday bases (model
+    paid(y) = B(y−1)/3 + 2B(y)/3 + stipend; it reproduces 2020 and 2021 to within $1) implies the
+    sabbatical ran September 2024 to August 2025 at 85%, and gives the pay fraction for May–July 2022.
+    F pay-lost figures use these implied terms. Analysis 3's published ranges are not changed.
+  - **Thresholds.** T1/T2 by rank and year (FT page) replace analysis 3's stop at the lowest T1, because
+    the counterfactuals can pass it. Feathering follows 13.3.3(c): the part of the increase up to the
+    threshold at the full rating, the rest at the adjusted rating.
+  - **OPA upper bound corrected to the MoA.** 13.3.3(e) excludes anyone who received an award in either of
+    the previous two years. The upper variant is therefore one award in an eligible year, then none in
+    the next two salary years. The expected variant (0.43 SIU per eligible year) is unchanged.
+  - **Pay lost.** As in analysis 3, the 2025 difference is carried forward with scale only. Sensitivity:
+    the 1 May 2026 increase is also replayed using the counterfactual rating that governs it.
+  - **Comparator bases.** The same disclosure model, plus the 2022–23 reopener: the 2023 base includes
+    the factor (1.03 × 1.02)/(1.01 × 1.01), and 2023 pay includes a retroactive payment of
+    (1.03/1.01 − 1) × B(2022). A disclosed year whose pay is below the previous year's is treated as
+    missing under rule 2 (leave or partial pay), and the chain restarts. v_t is the same as in my replay.
+  - **F3** uses every inferred year, including the low-confidence ones. Sensitivity: clean years only.
+  - **Decomposition.** A fifth term, "years without a clean inference", makes the terms sum to the gap.
+    If a comparator has no clean year in common with me, the decomposition is reported as not possible.
+  - **Hire years** come from the public collection (both same-day comparators were appointed in
+    2012–2013; one cohort comparator in September 2016). An administrative role whose years are unknown
+    cannot be excluded by year, so any flagged residual in that path is noted as possibly a stipend. A
+    research chair is kept, because no source says a stipend is paid as salary.
