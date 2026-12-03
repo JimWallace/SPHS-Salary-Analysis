@@ -204,6 +204,133 @@ Analysis 3 does not run until these are supplied (in `data/private/`):
 6. Any OPAs (confirmed 0 to 2020; confirm for 2021–2025).
 7. For (a): which rating(s) covered May–July 2022, and any documented alternative rating.
 
+# Follow-up analyses: why I sit below Professors in my unit
+
+*Added 2026-12-03, before any of analyses F1–F5 was run. The salary replay of analysis 3 is the
+engine throughout (same v_t, scale, proration, threshold and leave rules; same inputs unless stated).*
+
+## Rating-scale facts fixed before running (MoA, 2026 text)
+
+- 13.5.3: teaching, scholarship and service are each rated 0.0–2.0 in steps of 0.25.
+- 13.5.5(a): "The overall rating (R) for each Member shall be computed as the weighted average of the
+  individual ratings". Under my weights (40/40/20), overall R moves in steps of 0.05, not 0.25. So a
+  value such as 1.60 **is** attainable: one component step (teaching 1.5→1.75) gives
+  0.4(1.75) + 0.4(1.5) + 0.2(1.5) = 1.60. In this section "grid" means the set {0.00, 0.05, …, 2.00}
+  of overall ratings that 40/40/20 can produce; "component step" means one component moved by 0.25.
+- 13.5.5(a), biennial members: the rating for a non-review year equals the rating of the previous
+  review year. A two-year review therefore governs the two salary increases after it is completed.
+
+## F1. The rating grid
+
+Each scenario replaces my overall R in the salary years stated, with every other input as in
+analysis 3. Indexing is by **salary year** (the 1 May increase the rating governs).
+
+- **(b) Unit average, kept as pre-registered.** Labelled "unit-average target" in the report, with the
+  13.5.5 note above. The request to label it "off-grid" is not applied, because 1.60 is attainable on
+  the grid (it is one teaching step); the report says so. (Decision rule (b) is unchanged.)
+- **(b1) One step higher throughout.** Every salary year from 2016 on uses 1.75 instead of 1.5; salary
+  year 2015 uses 1.5 instead of 1.25. "One step" = all three components +0.25 (overall +0.25).
+- **(b2) 1.75 from the year my record first matched Health Associate-rank component means.**
+  Runs only if a source gives Health (or SPHS) **component** means by rank and my component ratings
+  are supplied for the years before 2021. SAWG2024 Table 5.6 reports overall R only. The start year
+  is the first evaluation year in which each of my three components is at or above the corresponding
+  mean; the report states the year and the evidence. If either input is missing, (b2) is reported as
+  not run, with the reason.
+- **(b3) Teaching reconsideration.** Teaching 1.75 instead of 1.5 for the 2023–2024 review (the
+  27 March 2025 reconsideration request), giving overall 1.60 in each salary year that review governs.
+
+**OPA eligibility (modelled).** The unit's rating distribution is not available, so the top-20% cut is
+approximated from the SPHS rank means in Appendix Q of my grievance (Professor 1.69, Associate 1.56,
+Assistant 1.64; my figures, the appendix is not archived) and SAWG2024 Tables 5.6–5.8:
+- A year is **eligible** if my counterfactual overall R ≥ 1.75 (the first grid value above every
+  SPHS rank mean by at least 0.05). Sensitivity: ≥ 1.85.
+- Awards in eligible years, three variants: **none**; **expected**, 0.1 × P_H ÷ 0.2 = 0.43 SIU per
+  eligible year (the OPA fund is 10% of the pool, concentrated on the top 20%); **upper**, one SIU
+  per eligible year. Awards are added in the salary year after the eligible evaluation year.
+- Context reported beside it: Table 5.7 Associate mean 0.57 awards (to 2020), Table 5.8 Health 57% with
+  none, mean 0.78.
+
+**Outputs.** For each of (b), (b1), (b2), (b3), with and without each award variant: the 1 May 2025
+base difference and pay lost to 30 November 2026, as a range (as in analysis 3).
+
+## F2. Comparator paths
+
+**Who.** The same-day comparators Meyer and Majowicz (named in my grievance), and the Appendix N cohort
+comparators (three people, not named in any public output). Inputs: their disclosed salaries 2011–2025
+(archived disclosure files) and public role information gathered under the existing protocol.
+
+**Rules.**
+1. **Bases from disclosures.** paid(y) ≈ B(y−1)/3 + 2B(y)/3. Each chain is anchored at its first
+   disclosed year by B = paid (assumes no increase in that year); the anchor error halves each year,
+   so the first two inferred years of every chain are reported as low-confidence and excluded from the
+   decomposition's rating term (their difference goes to the starting-base term).
+2. **Missing years** (e.g. a year not disclosed): the chain restarts at the next disclosed year with
+   rule 1. Increases spanning the gap are not inferred.
+3. **Administrative stipends.** A year with a known stipend (a publicly documented administrative or
+   chair role) is excluded from inference: the increases into and out of the stipend period are not
+   inferred and the chain restarts after it. Canada Research Chairs are treated as a stipend year only
+   if a public source says a stipend is paid as salary; otherwise noted but kept.
+4. **Inferred rating.** For each clean year, grid R ∈ {0.00, …, 2.00} and OPA ∈ {0, 1} are chosen to
+   minimise |residual|, where increase = B(t−1) × scale_t + v_t × adjusted R × 1 + OPA × SIU_t +
+   residual. Adjusted R follows 13.3.3(a) at that person's rank's T1/T2 (FT page); above T1 the
+   inferred R is adjusted R + 0.75 (+1.25 above T2), and an adjusted R of 0 is reported as
+   "≤ threshold, not identifiable". OPA = 1 is chosen only if no OPA = 0 fit has |residual| ≤ 0.5 SIU.
+   Promotion years add the floor rule only (UW promotions carry no increase unless below the floor).
+5. **Residual flag.** |residual| > 0.5 SIU_t in a clean year is flagged. No cause is assigned.
+6. **Starting salary.** Estimated as the anchor base at hire where the first disclosure is within one
+   year of hire; otherwise reported as not estimable because pay was below $100,000.
+7. **Decomposition of my 2025 gap to each comparator** (1 May 2025 base, annualized as in analysis 4
+   where a promotion falls mid-year), over the years both of us have clean data:
+   (i) **starting base**: difference at the first common clean year, compounded by scale only;
+   (ii) **ratings**: Σ (R_comp − R_me) × v_t, compounded; (iii) **awards**: Σ OPA × SIU_t, compounded;
+   (iv) **other**: Σ residuals (theirs minus mine), compounded. The four terms sum to the gap by
+   construction; the report gives each in dollars and as a share.
+
+**Privacy.** Inferred ratings, awards and residuals per person stay in `data/private/`. The report
+shows comparisons and aggregates only (e.g. "a comparator path consistent with ratings of 1.75 in most
+years"), names only Meyer and Majowicz, and gives the cohort comparators as a group.
+
+## F3. "Rated like my comparators"
+
+Replay my salary from hire with my R replaced, salary year by salary year, by each same-day
+comparator's inferred R and OPA path (my own R in years where theirs is not inferred), then with the
+mean of the two. Outputs: 1 May 2025 base difference and pay lost, as in analysis 3. Reported even if
+a comparator path is lower than mine.
+
+## F4. Zero-sum mechanics (illustration only, no decision rule)
+
+- Value of a point: v = pool ÷ Σ adjusted R (13.3.3(b)), with a worked example.
+- 1.75 vs 1.5: 16.7% more merit in every year; the 10-year compounded difference from the replay
+  (salary years 2016–2025), the same quantity as (b1) without awards.
+- The OPA cliff: the expected-award variant at R = 1.70 vs 1.75 (eligibility threshold above).
+
+## F5. The 2017 increase
+
+From the 2017 and 2018 disclosures and my documented 1 May 2018 base (Workday), deconvolve the 2016 and
+2017 bases (rule 1 of F2, anchored at 2018). Report: the 2017 increase; its excess over my rules-based
+increase (R = 1.5, public v); the 2016 disclosure's absence (pay < $100,000); and the 2018 residual.
+**Decision rule:** the excess is "consistent with a one-time permanent adjustment" if it exceeds
+0.5 SIU in salary year 2017 and no other year 2018–2025 has a residual above 0.5 SIU. The report also
+states that the 2015–16 SAWG recommended individual adjustments "beginning in the spring of 2017" and
+whether the size and timing fit that, without asserting that one was made. That an excess near 1 SIU
+would also fit one OPA is stated (I report receiving none).
+
+## Report changes (follow-up)
+
+- New section "How the Rating Scale Shapes the Gap" (F1, F4).
+- New section "Comparator Paths" (F2, F3, aggregated).
+- F5 folded into "What Each Claim Is Worth".
+- Summary updated with the on-grid counterfactuals and the "rated like my comparators" result,
+  whatever they show.
+
+## Missing inputs (follow-up)
+
+1. (b2): a source for Health or SPHS component means by rank, and my component ratings before 2021.
+2. Which salary years the 2023–2024 review governed (proposed: 1 May 2025 and 1 May 2026).
+3. Leave terms: sabbatical dates and pay rate; parental-leave pay; the 2019 leave seen in the disclosure.
+4. Confirmation of comparator promotion dates ("same day" = 1 July 2025) and any known roles,
+   stipends, leaves or hire dates.
+
 ## Change log
 
 - 2026-12-03: initial version, committed before any analysis was run.
@@ -233,3 +360,4 @@ Analysis 3 does not run until these are supplied (in `data/private/`):
 - 2026-12-03, post hoc (added after seeing the validation result, labelled as such in the report): the
   pre-registered validation from hire missed by more than 2%. A second replay from my documented 1 May
   2018 base, with the same public v_t, is reported alongside it.
+- 2026-12-03: follow-up analyses F1–F5 added, committed before any of them was run.
