@@ -255,7 +255,7 @@ base difference and pay lost to 30 November 2026, as a range (as in analysis 3).
 
 ## F2. Comparator paths
 
-**Who.** The same-day comparators Meyer and Majowicz (named in my grievance), and the Appendix N cohort
+**Who.** The two same-day comparators (named in my grievance; Comparator A and B in public outputs), and the Appendix N cohort
 comparators (three people, not named in any public output). Inputs: their disclosed salaries 2011–2025
 (archived disclosure files) and public role information gathered under the existing protocol.
 
@@ -288,7 +288,7 @@ comparators (three people, not named in any public output). Inputs: their disclo
 
 **Privacy.** Inferred ratings, awards and residuals per person stay in `data/private/`. The report
 shows comparisons and aggregates only (e.g. "a comparator path consistent with ratings of 1.75 in most
-years"), names only Meyer and Majowicz, and gives the cohort comparators as a group.
+years"), marks only the two same-day comparators (as A and B), and gives the cohort comparators as a group.
 
 ## F3. "Rated like my comparators"
 
@@ -363,7 +363,7 @@ would also fit one OPA is stated (I report receiving none).
 - 2026-12-03: follow-up analyses F1–F5 added, committed before any of them was run.
 - 2026-12-03, implementation notes for F1–F5, written after your reply and before any F analysis was run
   (none changes a decision rule):
-  - **Inputs.** You confirmed that the same-day comparators are Meyer and Majowicz (promoted 1 July 2025).
+  - **Inputs.** You confirmed that the two same-day comparators (promoted 1 July 2025).
     The other listed inputs are not available. So (b2) is reported as not run; (b3) uses the proposed
     mapping (the 2023–2024 review governs the 1 May 2025 and 2026 increases), with 1 May 2024 and 2025
     as a sensitivity.
@@ -398,3 +398,27 @@ would also fit one OPA is stated (I report receiving none).
   - Privacy: the public report and macros give the same-day comparators only the comparisons above (gap,
     decomposition, reliable-year rating level, "rated like" results, total awards across both). Each
     comparator's per-year rows, leave-like breaks, flags and roles stay in `data/private/`.
+- 2026-12-03, **post hoc** (added after results were seen, at the subject's request): follow-up F6,
+  "Faculty of Health colleagues and the same-day comparators in the residual graphs". Descriptive only;
+  no decision rule is added or changed, and no earlier result changes.
+  - **What.** In the two main fits (S1_main, S2_main) and the half-year variants (S1_hy_main_drop/_ann,
+    S2_hy_main_drop/_ann): where Comparators A and B fall (actual, leave-one-out fitted, residual,
+    actual/fitted, position), and where the Faculty of Health colleagues fall as a group (count, median
+    residual, median actual/fitted, median percentile). Under (a) "drop", the two are out of the fit and
+    are predicted like me, against their annualized July–December rate.
+  - **Reconciliation.** Each comparator-minus-me difference in actual pay is split exactly into: covariates
+    (coefficient × difference in the model-matrix row, from the fit without me, grouped by covariate:
+    years since hire and its square, lag, rank, rank at hire, highest degree, academic group); the
+    leave-one-out part (their leave-one-out prediction minus their in-sample prediction); and the
+    difference in residuals. No cause is assigned to any part.
+  - **Graphs.** `fig:resid` marks the two by surname and adds the new promotion-group figure
+    `fig:resid2`. Their two points come from `analysis_output/anomaly_residuals_named_<spec>.csv`, which
+    holds no other colleague's data. The public residual files gain a Faculty of Health flag only where
+    at least 5 Health colleagues other than the two named ones are in the fit (S1_main: all 50 are
+    Health; S2_main: 4, two of them named, so the flag is withheld there to avoid identifying the other
+    two). The fully labelled graphs, with SPHS (Stage 1) and Faculty of Health (Stage 2) highlighted,
+    stay in `data/private/residual_graphs_labelled.pdf`.
+- 2026-12-03, privacy (no change to any analysis or result): at my request, public outputs no longer name
+  the two same-day comparators. They appear as Comparator A and Comparator B, and the names were removed
+  from earlier entries of this file. `make anomaly-named` builds a named copy of the report in `data/private/`,
+  and the name audit now covers both surnames. Earlier commits in the repository's history still contain the names.

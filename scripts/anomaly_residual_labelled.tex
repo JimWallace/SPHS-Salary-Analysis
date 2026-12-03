@@ -1,0 +1,65 @@
+% Private residual graphs (follow-up F6, post hoc). Built by `make anomaly-report` from the repository root:
+%   pdflatex -output-directory data/private -jobname residual_graphs_labelled scripts/anomaly_residual_labelled.tex
+% Reads data/private/followup_resid_labelled_{S1,S2}.csv (person-level, gitignored); the PDF stays in
+% data/private/. Point labels come from the CSV's label column (the subject and the two same-day comparators
+% only); this file holds no names.
+\documentclass[11pt]{article}
+\usepackage[margin=2cm,landscape]{geometry}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\definecolor{NonMHIColor}{HTML}{0072B2}
+\definecolor{MHIColor}{HTML}{D55E00}
+\definecolor{HealthColor}{HTML}{009E73}
+\input{analysis_output/anomaly_results.tex}
+\pagestyle{empty}
+\pgfplotsset{
+  residstyle/.style={
+    width=\linewidth, height=0.42\linewidth, xtick=\empty, scaled y ticks=false,
+    ylabel={Actual $-$ fitted (\$CAD)},
+    yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=0,/pgf/number format/1000 sep={{,}}},
+    grid=major, major grid style={draw=black!12}, axis x line*=bottom, axis y line*=left,
+    tick label style={font=\small}, label style={font=\small}, unbounded coords=discard,
+    legend style={at={(0.02,0.97)},anchor=north west,draw=none,fill=white,fill opacity=0.85,text opacity=1,
+                  font=\small,cells={anchor=west}},
+  },
+  named/.style={only marks, mark=square*, mark size=3.2pt, draw=black, fill=black!75,
+                nodes near coords, point meta=explicit symbolic,
+                every node near coord/.append style={font=\small\bfseries, fill=white, fill opacity=0.85,
+                                                     text opacity=1, inner sep=1.5pt}},
+}
+% #1 csv, #2 total, #3 flag line, #4 highlight column, #5 highlight legend, #6 others legend
+\newcommand{\residplot}[6]{%
+  \begin{tikzpicture}
+  \begin{axis}[residstyle, xmin=0, xmax=#2+1, xlabel={Colleagues, ordered by leave-one-out residual}]
+    \addplot[black!60, dashed, thick, domain=0:#2+1, samples=2, forget plot] {0};
+    \addplot[MHIColor, densely dotted, thick, domain=0:#2+1, samples=2] {#3};
+    \addlegendentry{Flag line for my salary}
+    \addplot[only marks, mark=*, mark size=2.2pt, draw=NonMHIColor, fill=NonMHIColor!25]
+      table[col sep=comma, x=position, y expr={\thisrow{subject}==0 && \thisrow{#4}==0 ? \thisrow{residual} : nan}] {#1};
+    \addlegendentry{#6}
+    \addplot[only marks, mark=*, mark size=2.6pt, draw=HealthColor!70!black, fill=HealthColor]
+      table[col sep=comma, x=position, y expr={\thisrow{subject}==0 && \thisrow{#4}==1 ? \thisrow{residual} : nan}] {#1};
+    \addlegendentry{#5}
+    \addplot[named, every node near coord/.append style={anchor=north, yshift=-3pt}]
+      table[col sep=comma, x=position, y expr={\thisrow{named}==1 ? \thisrow{residual} : nan}, meta=label] {#1};
+    \addlegendentry{Same-day comparator}
+    \addplot[named, forget plot, every node near coord/.append style={anchor=south, yshift=2pt}]
+      table[col sep=comma, x=position, y expr={\thisrow{named}==2 ? \thisrow{residual} : nan}, meta=label] {#1};
+    \addplot[only marks, mark=diamond*, mark size=5pt, draw=black, fill=MHIColor, nodes near coords,
+             point meta=explicit symbolic, every node near coord/.append style={font=\small\bfseries, anchor=south west, xshift=1pt, yshift=2pt}]
+      table[col sep=comma, x=position, y expr={\thisrow{subject}==1 ? \thisrow{residual} : nan}, meta=label] {#1};
+    \addlegendentry{Me (annualized base)}
+  \end{axis}
+  \end{tikzpicture}}
+\begin{document}
+\section*{Private: leave-one-out residuals with the same-day comparators labelled}
+\textbf{Faculty of Health main fit (S1\_main).} Every point is a Faculty of Health colleague; School of Public
+Health Sciences colleagues are highlighted.\par\medskip
+\residplot{data/private/followup_resid_labelled_S1.csv}{\OnemainTotal}{\OnemainFlagLineRaw}{sphs}{SPHS colleague}{Other Faculty of Health colleague}
+\newpage
+\textbf{Promotion group main fit (S2\_main).} Faculty promoted to Professor in 2024 or 2025; Faculty of Health
+colleagues are highlighted.\par\medskip
+\residplot{data/private/followup_resid_labelled_S2.csv}{\TwomainTotal}{\TwomainFlagLineRaw}{in_health}{Faculty of Health colleague}{Colleague in another Faculty}
+\end{document}
