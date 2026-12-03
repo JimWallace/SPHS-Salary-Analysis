@@ -1,0 +1,21 @@
+kind,key,label,actual,replay_public,replay_best,v_public,v_best,v_source,diff2025,pay_lost_upper,pay_lost_lower
+path,2015,assistant,,89648.81,89648.81,2285.54,2285.54,public approximation,,,
+path,2016,assistant,,94891.73,94891.73,2329.85,2329.85,public approximation,,,
+path,2017,assistant,,99862.49,99862.49,2364.92,2364.92,public approximation,,,
+path,2018,assistant,110629.2,105478.2,105478.2,2412.31,2412.31,public approximation,,,
+path,2019,assistant,116652.53,111441.98,111390.78,2464.0,2429.87,own raises,,,
+path,2020,associate,122934.8,117613.37,117559.93,2516.92,2516.16,own raises,,,
+path,2021,associate,127866.99,122602.73,122438.37,2542.15,2468.56,own raises,,,
+path,2022,associate,132844.0,130131.89,129809.86,2567.38,2465.56,own raises,,,
+path,2023,associate,142149.91,136624.38,136196.38,2593.23,2526.88,own raises,,,
+path,2024,associate,152866.53,147234.65,146633.18,2792.62,2690.38,own raises,,,
+path,2025,associate,162628.83,156874.48,156171.08,2892.92,2839.4,own raises,,,
+claim,a,(a) Parental-leave year rated at the prior three-year average,,,,,,,0.0,0.0,0.0
+claim,b,(b) Every rating below 1.60 raised to 1.60,,,,,,,3173.26,19534.74,18681.21
+claim,c,(c) Every rating set to the Health average for my rank,,,,,,,1836.07,9830.5,9378.5
+claim,d,"(d) Expected OPAs (0.57, Associate Professor mean)",,,,,,,2683.33,14133.18,13251.55
+claim,d_sens,"(d) sensitivity: plus the MoA award rate, 2021-2025",,,,,,,4686.84,21061.06,19792.68
+claim,a+b,(a) then (b),,,,,,,3173.26,19534.74,18681.21
+claim,a+b+d,"(a), (b) then (d)",,,,,,,5856.59,33667.93,31932.75
+claim,a+c,(a) then (c),,,,,,,1836.07,9830.5,9378.5
+claim,a+c+d,"(a), (c) then (d)",,,,,,,4519.4,23963.68,22630.04

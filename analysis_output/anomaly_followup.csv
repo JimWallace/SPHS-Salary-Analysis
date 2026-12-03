@@ -1,0 +1,29 @@
+analysis,item,value_2025,pay_lost,pay_lost_incl_2026,note
+F1,b:none:main,3173.26,18952.4,19200.05,awards=0
+F1,b:expected:main,3173.26,18952.4,19200.05,awards=0
+F1,b:expected:sens,3173.26,18952.4,19200.05,awards=0
+F1,b:upper:main,3173.26,18952.4,19200.05,awards=0
+F1,b:upper:sens,3173.26,18952.4,19200.05,awards=0
+F1,b1:none:main,7329.57,41333.03,41952.15,awards=0
+F1,b1:expected:main,27468.57,151321.2,153150.34,awards=10
+F1,b1:expected:sens,7329.57,41333.03,41952.15,awards=0
+F1,b1:upper:main,26061.47,143274.42,143893.54,awards=4
+F1,b1:upper:sens,7329.57,41333.03,41952.15,awards=0
+F1,b3:none:main,283.94,439.68,687.33,awards=0
+F1,b3:expected:main,283.94,439.68,687.33,awards=0
+F1,b3:expected:sens,283.94,439.68,687.33,awards=0
+F1,b3:upper:main,283.94,439.68,687.33,awards=0
+F1,b3:upper:sens,283.94,439.68,687.33,awards=0
+F1,b3s:none:main,562.66,1113.42,1113.42,awards=0
+F1,b3s:expected:main,562.66,1113.42,1113.42,awards=0
+F1,b3s:expected:sens,562.66,1113.42,1113.42,awards=0
+F1,b3s:upper:main,562.66,1113.42,1113.42,awards=0
+F1,b3s:upper:sens,562.66,1113.42,1113.42,awards=0
+F3,same_day_1,7950.03,39066.44,39066.44,years=3
+F3,same_day_1_clean,0.0,0.0,0.0,years=0
+F3,same_day_2,15435.8,120252.69,120252.69,years=7
+F3,same_day_2_clean,7445.88,54859.83,54859.83,years=3
+F3,avg,21913.05,153785.76,153785.76,years=8
+F3,avg_clean,7445.88,54859.83,54859.83,years=3
+F2,cohort_aggregate,,,,n=3; inferred=23; clean=15; flags=4; awards=6
+F5,excess_2017,3989.11,,,siu=1.038; consistent=True

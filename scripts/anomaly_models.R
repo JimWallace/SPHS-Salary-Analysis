@@ -22,7 +22,12 @@
 #   analysis_output/anomaly_subject_design.csv    subject's model-matrix row per spec (for the hand check)
 #   analysis_output/anomaly_residuals_<spec>.csv  sorted LOO residuals (unlabelled; subject marked)
 #   analysis_output/anomaly_results.tex           LaTeX macros for the report
-
+#   analysis_output/anomaly_screen_rates.csv      the screen applied to every colleague: totals only
+#   analysis_output/anomaly_table_{rank,screen,cs}.tex  tables for the added sections
+# Private (data/private/, person ids): anomaly_model_samples.csv, anomaly_screen_rows.csv
+#
+# Specification sets: "core" (Table 1), "rank" (Stage 1 plus time in current rank), "cs" (Stage 2 fits with
+# the subject's academic group set to Mathematics, the group that holds Computer Science).
 options(stringsAsFactors = FALSE, warn = 1)
 
 args <- commandArgs(trailingOnly = FALSE)
@@ -40,7 +45,8 @@ INTERACTION_MIN_CELL <- 5   # Lag x rank-at-hire kept only if every non-referenc
 
 d <- read.csv(file.path(root, "data", "private", "anomaly_inputs.csv"), check.names = FALSE)
 num <- c("hire_year", "degree_year", "lag", "years_since_hire", "salary_2024", "salary_2025",
-         "salary_max_2024_2025", "admin_flag", "admin_flag_confirmed", "leave_flag")
+         "salary_max_2024_2025", "admin_flag", "admin_flag_confirmed", "leave_flag",
+         "years_in_rank", "rank_start_censored", "promoted_2024_25", "mhi", "mhi_full")
 for (v in num) d[[v]] <- suppressWarnings(as.numeric(d[[v]]))
 blank <- function(x) is.na(x) | x == ""
 d$hire_collected <- startsWith(d$hire_year_source, "collected")
@@ -93,7 +99,8 @@ set_levels <- function(df) {
 # Fit, predict and report one specification
 # ---------------------------------------------------------------------------------------------------
 
-fit_spec <- function(spec, stage, label, df, formula_fn, notes = "") {
+fit_spec <- function(spec, stage, label, df, formula_fn, notes = "", set = "core") {
+  input <- df
   df <- set_levels(df)
   others <- df[df$is_subject != 1, ]
   subj <- df[df$is_subject == 1, ]
@@ -125,22 +132,66 @@ fit_spec <- function(spec, stage, label, df, formula_fn, notes = "") {
                        coef = unname(coef(m)[colnames(X)]))
 
   list(
-    summary = data.frame(spec = spec, stage = stage, label = label, n = nrow(others),
+    summary = data.frame(spec = spec, stage = stage, set = set, label = label, n = nrow(others),
                          parameters = length(coef(m)) - length(aliased), adj_r2 = s$adj.r.squared,
                          r2 = s$r.squared, resid_sd = s$sigma, interaction = fs$interaction,
                          aliased = paste(aliased, collapse = ";"), notes = notes),
     coefs = cbind(spec = spec, co[, c("term", "estimate", "se", "t", "p")]),
-    subject = data.frame(spec = spec, stage = stage, label = label, n = nrow(others), fitted = fitted,
+    subject = data.frame(spec = spec, stage = stage, set = set, label = label, n = nrow(others), fitted = fitted,
                          actual = actual, gap = gap, ratio = actual / fitted,
                          crit_abs = gap > FLAG_ABS, crit_rel = actual < FLAG_REL * fitted,
                          flagged = (gap > FLAG_ABS) & (actual < FLAG_REL * fitted),
                          loo_percentile = pct, breakeven_r = gap / WG_R_COEF),
-    residuals = data.frame(spec = spec, residual = c(sort(unname(loo_res)), subj_res),
+    residuals = data.frame(spec = spec, residual = c(sort(unname(loo_res), na.last = TRUE), subj_res),
                            subject = c(rep(0, length(loo_res)), 1)),
     design = design,
     model = m,
-    others = others
+    others = others,
+    subj_df = subj,
+    input = input,
+    # Each colleague's leave-one-out prediction from the fit without the subject (private).
+    loo = data.frame(spec = spec, person_id = others$person_id, unit = others$unit, actual = others$salary,
+                     h = unname(h), loo_fitted = others$salary - unname(loo_res))
   )
+}
+
+# The subject's prediction from an existing fit with one input changed (e.g. academic group).
+counterfactual <- function(r, spec, label, field, value, set, notes = "") {
+  m <- r$model
+  subj <- r$subj_df
+  if (is.factor(r$others[[field]])) {
+    if (!(value %in% levels(r$others[[field]]))) stop(spec, ": level ", value, " not in fit")
+    subj[[field]] <- factor(value, levels = levels(r$others[[field]]))
+  } else {
+    subj[[field]] <- value
+  }
+  fitted <- unname(predict(m, newdata = subj))
+  actual <- subj$salary
+  gap <- fitted - actual
+  loo_res <- r$loo$actual - r$loo$loo_fitted
+  X <- model.matrix(delete.response(terms(m)), model.frame(delete.response(terms(m)), subj, xlev = m$xlevels))
+  sm <- r$summary
+  sm$spec <- spec; sm$set <- set; sm$label <- label; sm$notes <- notes
+  list(
+    summary = sm,
+    coefs = NULL,
+    subject = data.frame(spec = spec, stage = sm$stage, set = set, label = label, n = sm$n, fitted = fitted,
+                         actual = actual, gap = gap, ratio = actual / fitted,
+                         crit_abs = gap > FLAG_ABS, crit_rel = actual < FLAG_REL * fitted,
+                         flagged = (gap > FLAG_ABS) & (actual < FLAG_REL * fitted),
+                         loo_percentile = 100 * mean(loo_res < actual - fitted), breakeven_r = gap / WG_R_COEF),
+    residuals = NULL,
+    design = data.frame(spec = spec, term = colnames(X), x = as.numeric(X[1, ]), coef = unname(coef(m)[colnames(X)])),
+    model = m, others = r$others, subj_df = subj, loo = NULL
+  )
+}
+
+# A formula builder with extra terms; a term with no variation in the fit is left out.
+with_terms <- function(base_fn, extra) function(others) {
+  fs <- base_fn(others)
+  keep <- extra[vapply(extra, function(t) length(unique(others[[t]])) > 1, TRUE)]
+  if (length(keep)) fs$formula <- update(fs$formula, as.formula(paste(". ~ . +", paste(keep, collapse = " + "))))
+  fs
 }
 
 # Model A (Stage 1): Working Group specification minus R score, OPAs, and the academic-group terms.
@@ -221,6 +272,20 @@ add(fit_spec("S1_viii_impute", 1, "(viii) imputing missing lag and rank at hire"
              complete_rows(prep(h_all[h_all$hire_collected, ], "salary_2025", impute = TRUE), s1_vars), model_a,
              "Missing lag: median of the same rank at hire, with an indicator; missing rank at hire: own level."))
 
+# Time in current rank (set "rank"). Promotion years come from changes in disclosed title across the
+# 2011-2025 lists (anomaly_build_inputs.rank_timing). Where the promotion predates the first list at the
+# current rank and the person was not hired at that rank, years in rank is a lower bound and
+# rank_start_censored = 1.
+rk <- base[!is.na(base$years_in_rank), ]
+add(fit_spec("S1_x_rank_years", 1, "Adding years in current rank", rk,
+             with_terms(model_a, c("years_in_rank", "rank_start_censored")),
+             "Censored promotion years enter at their bound, with an indicator.", set = "rank"))
+add(fit_spec("S1_x_rank_known", 1, "Years in rank, uncensored promotion years only",
+             rk[rk$rank_start_censored != 1 | rk$is_subject == 1, ], with_terms(model_a, "years_in_rank"),
+             set = "rank"))
+add(fit_spec("S1_x_recent", 1, "Adding promoted in 2024 or 2025", rk, with_terms(model_a, "promoted_2024_25"),
+             set = "rank"))
+
 # ---------------------------------------------------------------------------------------------------
 # Stage 2: the 2025 promotion pool, adjusted for seniority
 # ---------------------------------------------------------------------------------------------------
@@ -260,21 +325,117 @@ add(fit_spec("S2_vii_fallback", 2, "(vii) adding first-disclosure hire years", p
 pim <- s2_base(impute = TRUE)
 add(fit_spec("S2_viii_impute", 2, "(viii) imputing missing lag", pim, model_s2, pool_note(pim)))
 
+# Half-year promotion pay (set "halfyear"; docs/rebuttal_prereg.md, analysis 4). Colleagues whose
+# disclosed rank changed between the 2024 and 2025 lists were promoted on 1 July 2025, so their 2025 pay
+# is about half a year at the earlier rank. (a) drop them; (b) annualize: A = 2024 paid x 1.036 (May 2025
+# scale) for Jan-Jun, and the Jul-Dec rate B = 2 x 2025 paid - A replaces the 2025 salary.
+SCALE_MAY_2025 <- 0.036
+promo25 <- function(df) df$is_subject != 1 & df$promotion_year %in% "2025" & df$promotion_year_source %in% "exact"
+hy_drop <- function(df) {
+  df <- df[!promo25(df), ]
+  # Stage 2 rule re-applied to the reduced sample: groups with fewer than 3 people are pooled into Other.
+  if ("group" %in% names(df)) {
+    tab <- table(df$group[df$is_subject != 1])
+    df$group[df$group %in% names(tab)[tab < 3 & names(tab) != "Health"]] <- "Other"
+  }
+  df
+}
+hy_ann <- function(df) {
+  i <- promo25(df) & !is.na(df$salary_2024)
+  df$salary[i] <- 2 * df$salary_2025[i] - df$salary_2024[i] * (1 + SCALE_MAY_2025)
+  attr(df, "hy_counts") <- c(promoted = sum(promo25(df)), annualized = sum(i))
+  df
+}
+hy_counts <- list()
+for (h in list(list("S1_hy_main", 1, base, model_a), list("S1_hy_recent", 1, rk, with_terms(model_a, "promoted_2024_25")),
+               list("S2_hy_main", 2, pb, model_s2))) {
+  df <- h[[3]]
+  hy_counts[[h[[1]]]] <- c(promoted = sum(promo25(df)), annualized = sum(promo25(df) & !is.na(df$salary_2024)))
+  add(fit_spec(paste0(h[[1]], "_drop"), h[[2]], "(a) dropping 2025 promotees", hy_drop(df), h[[4]], set = "halfyear"))
+  add(fit_spec(paste0(h[[1]], "_ann"), h[[2]], "(b) annualizing 2025 promotees", hy_ann(df), h[[4]], set = "halfyear"))
+}
+
+# Computer Science comparison, quick version (set "cs"): each Stage 2 fit, with the subject's academic
+# group set to Mathematics (which holds Computer Science in the collapsed groups) instead of Health.
+for (r in res[vapply(res, function(z) z$summary$stage == 2 && z$summary$set == "core", TRUE)]) {
+  add(counterfactual(r, sub("^S2_", "S2_cs_", r$summary$spec), r$summary$label, "group", "Math", "cs",
+                     "Subject's group set to Mathematics."))
+}
+
+# ---------------------------------------------------------------------------------------------------
+# Computer Science sample (set "csfit"): the Stage 1 model fitted to Cheriton School of Computer Science
+# faculty (collected under the same protocol), with the subject's own record predicted from that fit.
+# Same specifications as Stage 1. Runs only when the CS sample has been collected.
+# ---------------------------------------------------------------------------------------------------
+c_all <- d[d$in_cs == 1 | d$is_subject == 1, ]
+c_base <- function(salary_var = "salary_2025", rank_var = "current_rank", ref_year = REF_YEAR,
+                   fallback = FALSE, impute = FALSE) {
+  df <- c_all
+  if (!fallback) df <- df[df$hire_collected | df$is_subject == 1, ]
+  df <- prep(df, salary_var, rank_var, ref_year, impute)
+  complete_rows(df, s1_vars)
+}
+if (sum(c_all$in_cs == 1 & c_all$hire_collected) >= 20) {
+  cb <- c_base()
+  add(fit_spec("C1_main", 1, "Main: 2025 salaries", cb, model_a, set = "csfit"))
+  c24 <- c_base("salary_2024", "rank_2024", 2024)
+  c24$salary[c24$is_subject == 1] <- c24$salary_2024[c24$is_subject == 1]
+  add(fit_spec("C1_i_2024", 1, "(i) 2024 salaries, 2024 ranks", c24, model_a, set = "csfit"))
+  add(fit_spec("C1_ii_max", 1, "(ii) max(2024, 2025) for colleagues", c_base("salary_max_2024_2025"), model_a,
+               set = "csfit"))
+  add(fit_spec("C1_iii_admin", 1, "(iii) excluding confirmed administrative roles",
+               cb[cb$admin_flag_confirmed != 1 | cb$is_subject == 1, ], model_a, set = "csfit"))
+  add(fit_spec("C1_iv_leave", 1, "(iv) excluding likely leave", cb[cb$leave_flag != 1 | cb$is_subject == 1, ],
+               model_a, set = "csfit"))
+  add(fit_spec("C1_v_prof", 1, "(v) professorial ranks only", cb[cb$rank != "Lecturer", ], model_a, set = "csfit"))
+  cdrop <- influential(by_spec("C1_main"))
+  add(fit_spec("C1_vi_leverage", 1, "(vi) excluding high-leverage observations", cb[!(cb$person_id %in% cdrop), ],
+               model_a, sprintf("%d observations removed (hat > 2p/n or Cook's D > 4/n).", length(cdrop)),
+               set = "csfit"))
+  add(fit_spec("C1_vii_fallback", 1, "(vii) adding first-disclosure hire years", c_base(fallback = TRUE), model_a,
+               set = "csfit"))
+  add(fit_spec("C1_viii_impute", 1, "(viii) imputing missing lag and rank at hire",
+               complete_rows(prep(c_all[c_all$hire_collected | c_all$is_subject == 1, ], "salary_2025",
+                                  impute = TRUE), s1_vars), model_a, set = "csfit"))
+}
+
+# ---------------------------------------------------------------------------------------------------
+# MHI affiliation (set "mhi"): each Faculty of Health specification refitted with an indicator for
+# affiliation with the Master of Health Informatics (the March report's focused list), as a group term.
+# The subject is MHI-affiliated, so his prediction includes the term; the "as non-MHI" counterfactual
+# predicts the same record with the indicator at 0. Main-fit variants: the full Health Informatics roster,
+# and an SPHS indicator so the MHI term compares within the School. (The full Health Informatics roster adds one
+# person, who has no rank at hire and enters only the imputation specification, where mhi_full is used.)
+# ---------------------------------------------------------------------------------------------------
+for (r in res[vapply(res, function(z) z$summary$stage == 1 && z$summary$set == "core", TRUE)]) {
+  sp <- sub("^S1_", "S1_mhi_", r$summary$spec)
+  add(fit_spec(sp, 1, r$summary$label, r$input, with_terms(model_a, "mhi"), set = "mhi"))
+  if (any(vapply(res, function(z) z$summary$spec == sp, TRUE)))
+    add(counterfactual(by_spec(sp), sub("^S1_mhi_", "S1_mhizero_", sp), r$summary$label, "mhi", 0, "mhi0",
+                       "Subject's MHI indicator set to 0."))
+}
+m_in <- by_spec("S1_main")$input
+m_in$sphs <- as.numeric(m_in$unit == "SPHS")
+add(fit_spec("S1_mhix_sphs", 1, "Main, with an SPHS indicator", m_in, with_terms(model_a, c("mhi", "sphs")),
+             set = "mhix"))
+
 # ---------------------------------------------------------------------------------------------------
 # Write outputs
 # ---------------------------------------------------------------------------------------------------
 
 bind <- function(k) do.call(rbind, lapply(res, `[[`, k))
-fits <- bind("summary"); coefs <- bind("coefs"); subj <- bind("subject"); design <- bind("design")
+fits <- bind("summary"); coefs <- bind("coefs"); subj_all <- bind("subject"); design <- bind("design")
+subj <- subj_all[subj_all$set == "core", ]
 write.csv(fits, file.path(out_dir, "anomaly_fit_summary.csv"), row.names = FALSE)
 write.csv(skipped, file.path(out_dir, "anomaly_skipped_specs.csv"), row.names = FALSE)
 # Sample membership per specification, for the independent re-derivation (private: person ids).
-samples <- do.call(rbind, lapply(res, function(r) data.frame(spec = r$summary$spec, person_id = r$others$person_id,
+samples <- do.call(rbind, lapply(res[vapply(res, function(r) r$summary$set != "cs", TRUE)],
+                                  function(r) data.frame(spec = r$summary$spec, person_id = r$others$person_id,
                                                              salary = r$others$salary, lag = r$others$lag,
                                                              yrs = r$others$yrs)))
 write.csv(samples, file.path(root, "data", "private", "anomaly_model_samples.csv"), row.names = FALSE)
 write.csv(coefs, file.path(out_dir, "anomaly_coefficients.csv"), row.names = FALSE)
-write.csv(subj, file.path(out_dir, "anomaly_subject_results.csv"), row.names = FALSE)
+write.csv(subj_all, file.path(out_dir, "anomaly_subject_results.csv"), row.names = FALSE)
 write.csv(design, file.path(out_dir, "anomaly_subject_design.csv"), row.names = FALSE)
 for (r in res) {
   spec <- r$summary$spec
@@ -293,20 +454,21 @@ money <- function(x) {
 }
 mac <- c("% Generated by scripts/anomaly_models.R. Do not edit.")
 put <- function(name, value) mac <<- c(mac, sprintf("\\newcommand{\\%s}{%s}", name, value))
-for (i in seq_len(nrow(subj))) {
-  key <- sub("^S1_", "One", sub("^S2_", "Two", subj$spec[i]))
+for (i in seq_len(nrow(subj_all))) {
+  subj_i <- subj_all[i, ]
+  key <- sub("^S1_", "One", sub("^S2_", "Two", subj_i$spec))
   key <- gsub("[^A-Za-z]", "", key)
-  f <- fits[fits$spec == subj$spec[i], ]
-  put(paste0(key, "N"), subj$n[i])
-  put(paste0(key, "Fitted"), money(subj$fitted[i]))
-  put(paste0(key, "Actual"), money(subj$actual[i]))
-  put(paste0(key, "Gap"), money(subj$gap[i]))
-  put(paste0(key, "Ratio"), sprintf("%.1f", 100 * subj$ratio[i]))
-  put(paste0(key, "Flag"), if (subj$flagged[i]) "Yes" else "No")
-  put(paste0(key, "CritAbs"), if (subj$crit_abs[i]) "Yes" else "No")
-  put(paste0(key, "CritRel"), if (subj$crit_rel[i]) "Yes" else "No")
-  put(paste0(key, "Pct"), sprintf("%.0f", subj$loo_percentile[i]))
-  put(paste0(key, "BreakEven"), sprintf("%.2f", subj$breakeven_r[i]))
+  f <- fits[fits$spec == subj_i$spec, ]
+  put(paste0(key, "N"), subj_i$n)
+  put(paste0(key, "Fitted"), money(subj_i$fitted))
+  put(paste0(key, "Actual"), money(subj_i$actual))
+  put(paste0(key, "Gap"), money(subj_i$gap))
+  put(paste0(key, "Ratio"), sprintf("%.1f", 100 * subj_i$ratio))
+  put(paste0(key, "Flag"), if (subj_i$flagged) "Yes" else "No")
+  put(paste0(key, "CritAbs"), if (subj_i$crit_abs) "Yes" else "No")
+  put(paste0(key, "CritRel"), if (subj_i$crit_rel) "Yes" else "No")
+  put(paste0(key, "Pct"), sprintf("%.0f", subj_i$loo_percentile))
+  put(paste0(key, "BreakEven"), sprintf("%.2f", subj_i$breakeven_r))
   put(paste0(key, "AdjRsq"), sprintf("%.0f", 100 * f$adj_r2))
   put(paste0(key, "ResidSD"), money(f$resid_sd))
 }
@@ -330,7 +492,6 @@ put("RatioRangeTwoUnflagged", if (any(!subj$flagged & subj$stage == 2))
   rng(100 * subj$ratio[!subj$flagged & subj$stage == 2], "%.1f to %.1f") else "--")
 put("GapRangeOne", paste(money(min(subj$gap[subj$stage == 1])), "to", money(max(subj$gap[subj$stage == 1]))))
 put("GapRangeTwo", paste(money(min(subj$gap[subj$stage == 2])), "to", money(max(subj$gap[subj$stage == 2]))))
-writeLines(mac, file.path(out_dir, "anomaly_results.tex"))
 
 # Table: subject's result in every specification.
 yn <- function(x) ifelse(x, "Yes", "No")
@@ -373,9 +534,171 @@ for (sp in c("S1_main", "S2_main")) {
 }
 writeLines(ct, file.path(out_dir, "anomaly_table_coefficients.tex"))
 
+# ---------------------------------------------------------------------------------------------------
+# The screen applied to every colleague (Stage 1, core specifications). Each colleague's prediction is
+# their leave-one-out prediction from the fit without the subject; the two-part rule is applied as for the
+# subject. Rows with h_ii = 1 (the only member of a category) have no leave-one-out prediction and are
+# counted as not estimable. Row-level results stay in data/private/; the public file has totals only.
+# ---------------------------------------------------------------------------------------------------
+UNITS <- c("SPHS", "KHS", "RLS")
+scr_res <- res[vapply(res, function(r) r$summary$stage == 1 && r$summary$set == "core", TRUE)]
+rows <- do.call(rbind, lapply(scr_res, function(r) {
+  l <- r$loo
+  l$estimable <- l$h < 1 - 1e-8 & is.finite(l$loo_fitted)
+  l$ratio <- ifelse(l$estimable, l$actual / l$loo_fitted, NA)
+  l$flagged <- l$estimable & (l$loo_fitted - l$actual > FLAG_ABS) & (l$actual < FLAG_REL * l$loo_fitted)
+  l
+}))
+write.csv(rows[, c("spec", "person_id", "unit", "actual", "loo_fitted", "ratio", "flagged", "estimable")],
+          file.path(root, "data", "private", "anomaly_screen_rows.csv"), row.names = FALSE)
+q <- function(x, p) unname(quantile(x, p, na.rm = TRUE, type = 7))
+rates <- do.call(rbind, lapply(scr_res, function(r) {
+  l <- rows[rows$spec == r$summary$spec, ]
+  e <- l[l$estimable, ]
+  out <- data.frame(spec = r$summary$spec, label = r$summary$label, n = nrow(l), n_estimable = nrow(e),
+                    n_flagged = sum(e$flagged), pct_flagged = round(100 * mean(e$flagged), 1),
+                    ratio_p10 = round(q(e$ratio, 0.10), 3), ratio_p25 = round(q(e$ratio, 0.25), 3),
+                    ratio_median = round(q(e$ratio, 0.50), 3), ratio_p75 = round(q(e$ratio, 0.75), 3),
+                    ratio_p90 = round(q(e$ratio, 0.90), 3),
+                    subject_flagged = subj$flagged[subj$spec == r$summary$spec])
+  for (u in UNITS) {
+    out[[paste0("n_", u)]] <- sum(e$unit == u)
+    out[[paste0("flagged_", u)]] <- sum(e$flagged & e$unit == u)
+  }
+  out
+}))
+write.csv(rates, file.path(out_dir, "anomaly_screen_rates.csv"), row.names = FALSE)
+
+pct1 <- function(x) sprintf("%.1f", 100 * x)
+st <- c("% Generated by scripts/anomaly_models.R. Do not edit.")
+for (i in seq_len(nrow(rates))) {
+  z <- rates[i, ]
+  st <- c(st, sprintf("%s & %d & %d & %d & %.0f\\%% & %s--%s & %s--%s & %s & %s & %s \\\\",
+    z$label, z$n_estimable, z$n - z$n_estimable, z$n_flagged, z$pct_flagged,
+    pct1(z$ratio_p25), pct1(z$ratio_p75), pct1(z$ratio_p10), pct1(z$ratio_p90),
+    sprintf("%d/%d", z$flagged_SPHS, z$n_SPHS), sprintf("%d/%d", z$flagged_KHS, z$n_KHS),
+    sprintf("%d/%d", z$flagged_RLS, z$n_RLS)))
+}
+writeLines(st, file.path(out_dir, "anomaly_table_screen.tex"))
+m0 <- rates[rates$spec == "S1_main", ]
+put("ScrN", m0$n_estimable); put("ScrNotEst", m0$n - m0$n_estimable); put("ScrFlag", m0$n_flagged)
+put("ScrPct", sprintf("%.0f", m0$pct_flagged))
+put("ScrMedian", pct1(m0$ratio_median)); put("ScrIQR", paste0(pct1(m0$ratio_p25), "\\% to ", pct1(m0$ratio_p75), "\\%"))
+put("ScrDecile", paste0(pct1(m0$ratio_p10), "\\% to ", pct1(m0$ratio_p90), "\\%"))
+for (u in UNITS) put(paste0("Scr", u), sprintf("%d of %d", m0[[paste0("flagged_", u)]], m0[[paste0("n_", u)]]))
+put("ScrFlagRange", sprintf("%d to %d", min(rates$n_flagged), max(rates$n_flagged)))
+put("ScrPctRange", sprintf("%.0f\\%% to %.0f\\%%", min(rates$pct_flagged), max(rates$pct_flagged)))
+put("ScrSpecs", nrow(rates))
+
+# Tables for time in rank and the Computer Science comparison, in the format of Table 1.
+row_tex <- function(z, label = z$label) sprintf("%s & %d & %s & %s & %s & %.1f\\%% & %s & %.2f \\\\",
+  label, z$n, money(z$fitted), money(z$actual), money(z$gap), 100 * z$ratio, yn(z$flagged), z$breakeven_r)
+yn <- function(x) ifelse(x, "Yes", "No")
+rt <- c("% Generated by scripts/anomaly_models.R. Do not edit.",
+        row_tex(subj_all[subj_all$spec == "S1_main", ], "Main (Table 1)"))
+for (i in which(subj_all$set == "rank")) rt <- c(rt, row_tex(subj_all[i, ]))
+writeLines(rt, file.path(out_dir, "anomaly_table_rank.tex"))
+# Half-year promotion pay (pre-registered analysis 4): each base fit, then (a) and (b).
+hy_base <- c(S1_hy_main = "S1_main", S1_hy_recent = "S1_x_recent", S2_hy_main = "S2_main")
+hy_title <- c(S1_hy_main = "Faculty of Health, main", S1_hy_recent = "Faculty of Health, recent-promotion indicator",
+              S2_hy_main = "Promotion group, main")
+ht <- c("% Generated by scripts/anomaly_models.R. Do not edit.")
+for (k in names(hy_base)) {
+  ht <- c(ht, sprintf("\\multicolumn{8}{l}{\\textit{%s}} \\\\", hy_title[[k]]),
+          row_tex(subj_all[subj_all$spec == hy_base[[k]], ], "As reported"))
+  for (v in c("drop", "ann")) {
+    z <- subj_all[subj_all$spec == paste0(k, "_", v), ]
+    if (nrow(z)) ht <- c(ht, row_tex(z))
+  }
+  if (k != "S2_hy_main") ht <- c(ht, "\\midrule")
+  key <- sub("^S1_", "One", sub("^S2_", "Two", k)); key <- gsub("[^A-Za-z]", "", key)
+  put(paste0(key, "Promoted"), hy_counts[[k]][["promoted"]])
+  put(paste0(key, "Annualized"), hy_counts[[k]][["annualized"]])
+}
+writeLines(ht, file.path(out_dir, "anomaly_table_halfyear.tex"))
+hy <- subj_all[subj_all$set == "halfyear", ]
+put("HYSpecs", nrow(hy)); put("HYFlagN", sum(hy$flagged))
+put("HYRatioRange", rng(100 * hy$ratio, "%.1f to %.1f"))
+cs <-subj_all[subj_all$set == "cs", ]
+ctab <- c("% Generated by scripts/anomaly_models.R. Do not edit.")
+for (i in seq_len(nrow(cs))) {
+  h <- subj_all[subj_all$spec == sub("^S2_cs_", "S2_", cs$spec[i]), ]
+  ctab <- c(ctab, sprintf("%s & %d & %s & %s & %s & %.1f\\%% & %s & %.2f \\\\", cs$label[i], cs$n[i],
+    money(h$fitted), money(cs$fitted[i]), money(cs$gap[i]), 100 * cs$ratio[i], yn(cs$flagged[i]), cs$breakeven_r[i]))
+}
+writeLines(ctab, file.path(out_dir, "anomaly_table_cs.tex"))
+
+coef_of <- function(sp, term) coefs[coefs$spec == sp & coefs$term == term, ]
+for (x in list(c("RankYearsCoef", "S1_x_rank_years", "years_in_rank"),
+               c("RankKnownCoef", "S1_x_rank_known", "years_in_rank"),
+               c("RankCensCoef", "S1_x_rank_years", "rank_start_censored"),
+               c("RecentCoef", "S1_x_recent", "promoted_2024_25"),
+               c("MathCoef", "S2_main", "groupMath"))) {
+  co <- coef_of(x[2], x[3])
+  put(x[1], if (nrow(co)) money(co$estimate) else "--")
+  put(paste0(x[1], "SE"), if (nrow(co)) money(co$se) else "--")
+  put(paste0(x[1], "Abs"), if (nrow(co)) money(abs(co$estimate)) else "--")
+}
+rkd <- by_spec("S1_x_rank_years")$others
+put("RankRecentN", sum(rkd$promoted_2024_25 == 1)); put("RankRecentTwentyFiveN", sum(rkd$promoted_2024_25 == 1 & as.numeric(rkd$promotion_year) == 2025))
+put("RankCensN", sum(rkd$rank_start_censored == 1))
+put("RankKnownDropped", by_spec("S1_x_rank_years")$summary$n - by_spec("S1_x_rank_known")$summary$n)
+p2 <- by_spec("S2_main")$others
+put("TwoMathN", sum(p2$group == "Math")); put("TwoMathCS", sum(p2$group == "Math" & p2$academic_group == "CSCS"))
+put("TwoHealthN", sum(p2$group == "Health"))
+put("CSFlagN", sum(cs$flagged)); put("CSSpecs", nrow(cs))
+put("CSGapRange", paste(money(min(cs$gap)), "to", money(max(cs$gap))))
+put("CSRatioRange", rng(100 * cs$ratio, "%.1f to %.1f"))
+cf <- subj_all[subj_all$set == "csfit", ]
+ft <- c("% Generated by scripts/anomaly_models.R. Do not edit.")
+for (i in seq_len(nrow(cf))) ft <- c(ft, row_tex(cf[i, ]))
+writeLines(ft, file.path(out_dir, "anomaly_table_csfit.tex"))
+if (nrow(cf)) {
+  put("NSpecsC", nrow(cf)); put("NFlagC", sum(cf$flagged))
+  put("GapRangeC", paste(money(min(cf$gap)), "to", money(max(cf$gap))))
+  put("RatioRangeC", rng(100 * cf$ratio, "%.1f to %.1f"))
+  put("BreakEvenRangeC", rng(cf$breakeven_r, "%.2f to %.2f"))
+  cm <- by_spec("C1_main")
+  put("CmainProfPrem", { co <- coef_of("C1_main", "rankProfessor"); co2 <- coef_of("C1_main", "rankAssociate")
+                         if (nrow(co) && nrow(co2)) money(co$estimate - co2$estimate) else "--" })
+}
+# MHI table: the group term and the subject's prediction, by specification.
+mh <- subj_all[subj_all$set %in% c("mhi", "mhix"), ]
+mt <- c("% Generated by scripts/anomaly_models.R. Do not edit.")
+for (i in seq_len(nrow(mh))) {
+  sp <- mh$spec[i]
+  term <- "mhi"
+  co <- coef_of(sp, term)
+  o <- by_spec(sp)$others
+  n_mhi <- sum(o[[term]] == 1)
+  base_sp <- if (startsWith(sp, "S1_mhix")) "S1_main" else sub("^S1_mhi_", "S1_", sp)
+  b0 <- subj_all[subj_all$spec == base_sp, ]
+  mt <- c(mt, sprintf("%s & %d & %d & %s & %s & %s & %s & %.1f\\%% & %s \\\\",
+    mh$label[i], mh$n[i], n_mhi, money(co$estimate), money(co$se), money(b0$fitted), money(mh$fitted[i]),
+    100 * mh$ratio[i], yn(mh$flagged[i])))
+  if (sp == "S1_mhi_viii_impute") mt <- c(mt, "\\midrule")
+}
+writeLines(mt, file.path(out_dir, "anomaly_table_mhi.tex"))
+mco <- coefs[startsWith(coefs$spec, "S1_mhi_") & coefs$term == "mhi", ]
+put("MHICoef", money(coef_of("S1_mhi_main", "mhi")$estimate)); put("MHICoefSE", money(coef_of("S1_mhi_main", "mhi")$se))
+put("MHICoefAbs", money(abs(coef_of("S1_mhi_main", "mhi")$estimate)))
+put("MHIP", sprintf("%.2f", coef_of("S1_mhi_main", "mhi")$p))
+put("MHICoefRange", paste(money(min(mco$estimate)), "to", money(max(mco$estimate))))
+put("MHISpecs", nrow(mco)); put("MHINeg", sum(mco$estimate < 0)); put("MHISig", sum(mco$p < 0.05))
+put("MHIColleagues", sum(by_spec("S1_mhi_main")$others$mhi == 1))
+put("MHISphsCoef", money(coef_of("S1_mhix_sphs", "mhi")$estimate))
+put("MHISphsCoefSE", money(coef_of("S1_mhix_sphs", "mhi")$se))
+put("SPHSCoef", money(coef_of("S1_mhix_sphs", "sphs")$estimate))
+put("SPHSCoefSE", money(coef_of("S1_mhix_sphs", "sphs")$se))
+m0 <- subj_all[subj_all$spec == "S1_mhizero_main", ]
+put("MHIzeroFitted", money(m0$fitted)); put("MHIzeroRatio", sprintf("%.1f", 100 * m0$ratio))
+mm <- subj_all[subj_all$set == "mhi", ]
+put("MHIFlagN", sum(mm$flagged)); put("MHIRatioRange", rng(100 * mm$ratio, "%.1f to %.1f"))
+writeLines(mac, file.path(out_dir, "anomaly_results.tex"))
+
 if (nrow(skipped)) { cat("\n== Not estimable ==\n"); print(skipped) }
 cat("\n== Fit summary ==\n"); print(fits[, c("spec", "n", "parameters", "adj_r2", "resid_sd", "interaction", "aliased")], digits = 3)
-cat("\n== Subject ==\n"); print(subj[, c("spec", "n", "fitted", "actual", "gap", "ratio", "flagged", "loo_percentile", "breakeven_r")], digits = 4)
+cat("\n== Subject ==\n"); print(subj_all[, c("spec", "n", "fitted", "actual", "gap", "ratio", "flagged", "loo_percentile", "breakeven_r")], digits = 4)
 
 # ---------------------------------------------------------------------------------------------------
 # Stage 3 comparison with the subject's own ratings: OFF unless --with-ratings.

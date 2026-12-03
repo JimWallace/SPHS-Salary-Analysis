@@ -15,6 +15,10 @@
 \input{analysis_output/anomaly_inputs.tex}
 \input{analysis_output/anomaly_results.tex}
 \input{analysis_output/anomaly_cross_report.tex}
+\input{analysis_output/anomaly_cs_scope.tex}
+\input{analysis_output/anomaly_merit.tex}
+\input{analysis_output/anomaly_replay.tex}
+\input{analysis_output/anomaly_followup.tex}
 \input{analysis_output/promotion_pool_2025.tex}
 % Private: the subject's own 2020 record and ratings (scripts/anomaly_wg2020_self.py)
 \input{data/private/anomaly_wg2020_self.tex}
@@ -30,11 +34,19 @@
 
 \section*{Summary}
 
+The University is likely to say that the gap between my salary and the prediction of its salary anomaly screen (described below) reflects my merit ratings and my lack of Outstanding Performance Awards. The first test of that explanation is a ceiling. Merit ratings are capped at 2.0, and my 2014--2020 average was \MTRMe. Using the Working Group's merit coefficient, comparable Faculty of Health colleagues would have to average \MTReqOneRange\ for merit to account for the gap, depending on the version of the coefficient. That is above the cap. Even if every colleague had averaged 2.0, merit would account for at most \MTMaxRange\ of the \OnemainGap\ gap, leaving \MTLeftOneRange. Across all \MTNSpecs\ specifications, the required average is above 2.0 in \MTAboveRange\ and, in every one, above the highest average reported for any rank in any Faculty (\MTSoft). The promotion-group comparison is the exception: there the required average is \MTReqTwoRange, at the cap.
+
+A second test gives the University its best case: it adds merit and award terms back to the predictions, with the Faculty of Health Professors' average rating (\MTPeerRProf) and the Professors' average number of awards (\MTPeerOPA) from the 2024 Working Group report. On that basis my salary is \MTBestOneRankRange\% of the Faculty of Health prediction and is flagged under \MTBestOneRankFlagN\ of 3 versions of the coefficient. With the recent-promotion indicator (\MTBestRecentRankRange\%) and in the promotion group (\MTBestTwoRankRange\%), it is not flagged. This calculation counts part of merit twice, because the models already include rank and seniority, so it overstates the University's case. Both tests were pre-registered before they were run.
+
+A third pre-registered test asks what each part of the explanation is worth in my own pay. It replays my salary from hire under the Memorandum of Agreement's rules and changes one thing at a time. Rating my parental-leave year at my prior average changes nothing, because every rating I received from 2015 on was 1.5. Raising each rating below the unit average of \RPUnit\ to \RPUnit\ adds \RPDiffB\ to my 1 May 2025 base salary, setting each rating to the Faculty of Health average for my rank adds \RPDiffC, and giving me the expected number of awards for an Associate Professor adds \RPDiffD. Together, the largest combination adds \RPDiffABD\ to my base and \RPPayLoABD\ to \RPPayHiABD\ in pay through November 2026. The replay misses my actual 2025 salary by \RPValAbsPct\%, which fails its pre-registered 2\% check, because of an increase before 2019 that my records do not explain. From 2018 on, where every record exists, it is within \RPPostAbsPct\%.
+
+A set of follow-up tests asks why I sit so far below the Professors promoted on the same day, using the same replay and specifications committed before they were run. Ratings move in steps of 0.05, not 0.25, because the overall rating is a weighted average of three component ratings (13.5.5). Had every rating I received been one step higher (1.75 rather than 1.5), my 1 May 2025 base would be \FUBOneNoneDiff\ higher without awards. If 1.75 also placed me in the top fifth of my unit, so that I was considered for awards, it would be \FUBOneUpDiff\ to \FUBOneExpDiff\ higher. Granting the teaching reconsideration I requested in 2025 is worth \FUBThreeNoneDiff. Replaying my salary with the average of the rating and award paths that the public disclosures imply for \FUNameOne\ and \FUNameTwo\ raises my 2025 base by \FURatedAvgDiff\ and my pay through November 2026 by \FURatedAvgPay. Using only the years in which those paths can be inferred reliably, it raises my base by \FURatedAvgCleanDiff. Most of my gap to \FUNameTwo\ was already present on 1 May 2018. My 2017 increase was \FUExcessSeventeen\ larger than the rules produce, which is \FUFiveVerdict\ with a one-time permanent adjustment as pre-registered.
+
 The University and the Faculty Association screen faculty salaries for anomalies with a regression model. The model used in the University's 2020--21 Salary Anomaly Working Group review predicts each person's salary from their career history and flags a salary that is more than \$5{,}000 \emph{and} more than 10\% below its prediction. That model includes each person's average merit rating and number of Outstanding Performance Awards. A model that holds merit ratings constant compares people with similar ratings, so it cannot show a difference in salary that arises from the ratings themselves.
 
-This report runs the same model on public data, without the two rating-based terms, and asks whether my salary would be flagged. Among regular faculty in the Faculty of Health ($n = \OnemainN$ colleagues), my predicted salary is \OnemainFitted; my annualized base salary of \OnemainActual\ is \OnemainRatio\% of that, a difference of \OnemainGap. My salary would be flagged by the screen. It is flagged in \NFlagOne\ of \NSpecsOne\ Faculty of Health specifications. Among the faculty promoted to Professor in 2024 or 2025, adjusted for seniority, my salary is \TwomainRatio\% of its prediction (a difference of \TwomainGap): the first part of the rule is met, the second narrowly is not, and it is flagged in \NFlagTwo\ of \NSpecsTwo\ specifications.
+This report runs the same model on public data, without the two rating-based terms, and asks whether my salary would be flagged. Among regular faculty in the Faculty of Health ($n = \OnemainN$ colleagues), my predicted salary is \OnemainFitted; my annualized base salary of \OnemainActual\ is \OnemainRatio\% of that, a difference of \OnemainGap. My salary would be flagged by the screen. It is flagged in \NFlagOne\ of \NSpecsOne\ Faculty of Health specifications. Among the faculty promoted to Professor in 2024 or 2025, adjusted for seniority, my salary is \TwomainRatio\% of its prediction (a difference of \TwomainGap): the first part of the rule is met, the second narrowly is not, and it is flagged in \NFlagTwo\ of \NSpecsTwo\ specifications. The same model fitted to faculty in the Cheriton School of Computer Science ($n = \CmainN$ colleagues) predicts \CmainFitted\ for my record; my salary is \CmainRatio\% of that, and it is flagged in \NFlagC\ of \NSpecsC\ specifications. That fit is less precise (adjusted $R^2 = \CmainAdjRsq\%$), and it describes what Computer Science colleagues with my record are paid, not what I would be paid there.
 
-Under the University's own model, my average merit rating would need to be about \OnemainBreakEven\ units below that of comparable Faculty of Health colleagues (\TwomainBreakEven\ units for the promotion group) to account for these gaps. My own average rating for 2014--2020 was \WRAvg; against the unit average of \WUnitMean, the rating difference accounts for about \WDeficitDollars\ of these gaps. Applied to my 2020 record with my actual ratings, the full model would not have flagged my salary in 2020, but it predicts my salary only at an average rating below the one I received. The analysis is descriptive and does not identify a cause.
+My own average rating for 2014--2020 was \WRAvg; against the unit average of \WUnitMean, the rating difference accounts for about \WDeficitDollars\ of these gaps. Applied to my 2020 record with my actual ratings, the full model would not have flagged my salary in 2020, but it predicts my salary only at an average rating below the one I received. The analysis is descriptive and does not identify a cause.
 
 \section*{Data and Methods}
 
@@ -100,15 +112,198 @@ Specification & $n$ & Fitted & Actual & Gap & Actual/fitted & Flagged & Break-ev
     \label{fig:resid}
 \end{figure}
 
+Promotions take effect on 1 July, so colleagues promoted in 2025 were paid about half of 2025 at their earlier rank, while my figure is a full-year rate. Two pre-registered corrections address this (Table~\ref{tab:halfyear}). The first drops the colleagues whose disclosed rank changed between the 2024 and 2025 lists: \TwohymainPromoted\ from the promotion group, leaving those promoted in 2024, and \OnehymainPromoted\ from the Faculty of Health fit. The second annualizes their pay: their 2024 salary, grown by the May 2025 scale increase (3.6\%), is taken as the January--June rate, and the July--December rate is solved from their 2025 total. In the Faculty of Health, both corrections raise my prediction, and my salary stays flagged (\OnehymaindropRatio\% and \OnehymainannRatio\% of prediction). In the promotion group, my salary is \TwohymaindropRatio\% of the prediction without the 2025 promotees and \TwohymainannRatio\% with their pay annualized. Neither is flagged, and the second is further from the line than the uncorrected \TwomainRatio\%. The annualization ignores the May 2025 merit increase and the four months at the 2024 scale, so it slightly overstates the July--December rate.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrcr}
+\toprule
+Specification & $n$ & Fitted & Actual & Gap & Actual/fitted & Flagged & Break-even R \\
+\midrule
+\csname @@input\endcsname analysis_output/anomaly_table_halfyear.tex
+\bottomrule
+\end{tabular}
+\caption{Corrections for colleagues promoted on 1 July 2025. (a) drops them from the fit; (b) replaces their 2025 pay with the annualized July--December rate. Columns as in Table~\ref{tab:subject}.}
+\label{tab:halfyear}
+\end{table}
+
 \section*{What the Merit Term Does}
 
-The Working Group's model credits each unit of average merit rating with \WGRCoef\ of salary. The public data have no ratings, so the models above attribute none of the gap to them. Dividing each gap by the Working Group's coefficient gives the difference in average rating that would account for it (Table~\ref{tab:subject}, last column). Under the University's own model, my average merit rating would need to be \OnemainBreakEven\ units below that of comparable Faculty of Health colleagues, or \TwomainBreakEven\ units below that of comparable recently promoted Professors, to account for this gap. Across all specifications the figure is \BreakEvenRange\ units. The coefficient is in 2020 dollars; salary scale increases since then would make one unit worth more today, which would lower these figures somewhat.
+The Working Group's model credits each unit of average merit rating with \WGRCoef\ of salary. The public data have no ratings, so the models above attribute none of the gap to them. Dividing each gap by the Working Group's coefficient gives the difference in average rating that would account for it (Table~\ref{tab:subject}, last column). Under the University's own model, my average merit rating would need to be \OnemainBreakEven\ units below that of comparable Faculty of Health colleagues, or \TwomainBreakEven\ units below that of comparable recently promoted Professors, to account for this gap. Across all specifications the figure is \BreakEvenRange\ units. The coefficient is in 2020 dollars; salary scale increases since then make one unit worth more today, which lowers these figures somewhat (next section).
 
 These figures alone do not say what my ratings were (the next section uses them). They say how large a rating difference the Working Group's model would need in order to treat my salary as expected. If the ratings themselves differ for reasons unrelated to performance, a model that controls for them would not detect the resulting salary difference. That is a property of any model that conditions on a rating, and it is the reason this analysis removes the rating-based terms. It is not a claim that the Working Group's model is wrong for the purpose it was built for.
 
+\section*{Testing the Merit Explanation}
+
+The University may say that the gaps above reflect my merit ratings and the absence of Outstanding Performance Awards. Two tests put numbers on that explanation. Both, with their decision rules, were written down and committed before they were run (\texttt{docs/rebuttal\_prereg.md}), and every result is reported. Each test uses three versions of the merit coefficient:
+\begin{itemize}[leftmargin=*,itemsep=0em,topsep=0.2em]
+    \item the 2020 Working Group's \MTRCoefTwenty, fitted to salaries on 1 May 2020;
+    \item that value in 2025 dollars, \MTRCoefScaled. It is scaled by the \MTScalePct\% cumulative scale increase from May 2021 to May 2025 in the salary settlements, including the 2023 Bill 124 reopener. Counting the 2.15\% increase of 1 May 2020 as well would make the increase \MTScalePctIncl\%.
+    \item the 2024 Working Group's \MTRCoefTwentyFour, as published. That model was fitted to the same 2020 salaries, so it too is in 2020 dollars.
+\end{itemize}
+The 2016 Working Group's coefficient was \MTRCoefSixteen\ (2015 dollars). The award coefficients come from the same sources (\MTOPACoefTwenty\ and \MTOPACoefTwentyFour). The ceiling test uses all \MTNSpecs\ specifications of Tables~\ref{tab:subject}, \ref{tab:rank} and~\ref{tab:cs}. My average rating is \MTRMe\ over seven annual entries (\MTRMeAlt\ over five evaluations).
+
+\textbf{Ceiling.} Ratings run from 0 to 2.0. For merit to account for a gap, comparable colleagues must have averaged my rating plus the gap divided by the coefficient. In the Faculty of Health main fit, that is \MTReqOneTwenty, \MTReqOneScaled\ or \MTReqOneTwentyFour, depending on the coefficient. All three are above the cap (Table~\ref{tab:ceiling}). If every colleague had averaged 2.0, merit would account for \MTMaxRange\ of the \OnemainGap\ gap, and \MTLeftOneRange\ would remain. Across the \MTNSpecs\ specifications, the required average is above 2.0 in \MTAboveTwenty, \MTAboveScaled\ and \MTAboveTwentyFour\ of them, and above \MTSoft\ in all of them. \MTSoft\ is the highest average for any rank in any Faculty in the 2024 Working Group report (Arts Professors; Faculty of Health Professors averaged \MTPeerRProf). The exceptions are in the promotion group, whose main fit needs \MTReqTwoRange, and the specification with the smallest gap (\MTSmallestSpec; \MTSmallestGap), which needs \MTReqSmallestRange. In those cases merit at or near the cap could account for the gap.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+& & \multicolumn{3}{c}{Peer average R needed} & \multicolumn{3}{c}{Gap left if peers averaged 2.0} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Specification & Gap & 2020 & Scaled & 2024 & 2020 & Scaled & 2024 \\
+\midrule
+\csname @@input\endcsname analysis_output/anomaly_table_ceiling.tex
+\bottomrule
+\end{tabular}
+\caption{Ceiling test. Peer average R needed $=$ my average (\MTRMe) $+$ gap $\div$ R coefficient. The first row is the most merit can explain, coefficient $\times$ (2.0 $-$ \MTRMe). Columns: the 2020 coefficient (\MTRCoefTwenty), the same in 2025 dollars (scaled, \MTRCoefScaled), and the 2024 coefficient (\MTRCoefTwentyFour). The counts cover every specification of Tables~\ref{tab:subject}, \ref{tab:rank} and~\ref{tab:cs}; the smallest gap is \MTSmallestSpec.}
+\label{tab:ceiling}
+\end{table}
+
+\textbf{Best case for the University.} The second test adds merit and award terms back to the three main predictions. For comparable colleagues it uses values from the 2024 Working Group report instead of assumed ones. The rating is the Faculty of Health average for Professors, \MTPeerRProf\ (Table~5.6), since each prediction uses my 2025 rank. The number of awards is the mean for Professors, \MTPeerOPA\ (Table~5.7, University-wide; the Faculty of Health average across all ranks is \MTHealthOPA, Table~5.8). I have received no awards. The adjustment is the R coefficient times the rating difference plus the award coefficient times the award difference: \MTBestOneRankAdjRange\ depending on the coefficient. Using the unit average of \MTUnitR\ in place of \MTPeerRProf\ makes it \MTBestOneUnitAdjRange.
+
+With the adjustment, my salary is \MTBestOneRankRange\% of the Faculty of Health prediction (Table~\ref{tab:best}). It is flagged under \MTBestOneRankFlagN\ of the 3 coefficients; under the 2025-dollar coefficient it is \MTBestOneScaledRankRatio\%, just above the 90\% line. With the recent-promotion indicator it is \MTBestRecentRankRange\%, and in the promotion group \MTBestTwoRankRange\%. Neither is flagged under any coefficient. With the unit average of \MTUnitR, the Faculty of Health result is \MTBestOneUnitRange\% and flagged under \MTBestOneUnitFlagN\ of 3; the other two are not flagged.
+
+These adjusted figures overstate the University's case. The screen's models were fitted without merit and award terms, so rank, years since hire and lag already carry part of what merit explains. In the Working Group's model, which includes merit, Professors earn \WGPrem\ more than Associate Professors. In the 2025 Faculty of Health fit, which does not, the difference is \FTwentyFivePrem. Subtracting a merit adjustment from a fit of that kind counts that part twice, so the adjusted predictions are lower than a model fitted with ratings would give. The test is therefore conservative for me. It also assumes that I would have been eligible for awards, which requires a rating in the top fifth of the unit.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrcrrc}
+\toprule
+& \multicolumn{4}{c}{Peer R \MTPeerRProf\ (Health Professors)} & \multicolumn{3}{c}{Peer R \MTUnitR\ (unit average)} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-8}
+Coefficient & Adjustment & Prediction & Actual/pred. & Flagged & Adjustment & Actual/pred. & Flagged \\
+\midrule
+\csname @@input\endcsname analysis_output/anomaly_table_bestcase.tex
+\bottomrule
+\end{tabular}
+\caption{Main predictions with merit and award terms added back. Adjustment $=$ R coefficient $\times$ (peer R $-$ \MTRMe) $+$ award coefficient $\times$ (\MTPeerOPA\ $-$ 0), subtracted from the prediction. Flagged: the two-part rule applied to the adjusted prediction. The adjustment double-counts part of merit's effect (see text).}
+\label{tab:best}
+\end{table}
+
+Table~\ref{tab:adj} below is an earlier, simpler version of this calculation. It uses the unit average of \WUnitMean\ and no award term.
+
+\section*{What Each Claim Is Worth}
+
+The tests above use the Working Group's regression coefficients. This section uses the salary rules instead. It replays my base salary from my appointment on 1 September 2014 at \RPStart, applying on each 1 May the scale increase from the salary settlement and a selective increase equal to my rating times the Faculty's dollar value of a rating of 1.0 (Memorandum of Agreement 13.3). It then changes one part of the University's explanation at a time and reports how much my 1 May 2025 base salary and my pay through 30 November 2026 would have changed. The specification, including the order of the changes, was committed before the replay was run (\texttt{docs/rebuttal\_prereg.md}, analysis 3).
+
+\textbf{Inputs.} My ratings are 1.25 for 2014 and 1.5 for every year from 2015 to 2025; each year's rating governs the increase of the following 1 May. I have received no awards. My pay records from 1 May 2019 on are the University's own compensation records; for earlier years I have the offer of appointment but no salary letters. The dollar value of a rating of 1.0 is backed out of my own annual increases where those records exist (2019--2025: \RPKOwnMin\ to \RPKOwnMax\ of the selective increase unit). For 2015--2018 it is the public approximation from the 2024 Working Group's Table~5.9 (\RPKPublic\ of the unit), as pre-registered. My first increase is prorated for the \RPProration\ of 2014 that I served (13.4.3). Parental leave carries full increases (13.4.2). My salary was below the first threshold, the lowest of which was \RPTOne, in every year and every scenario, so no rating was reduced for salary level. My promotions to Associate Professor (1 July 2019) and Professor (1 July 2025) carried no increase, and my salary was above the new rank's floor both times.
+
+\textbf{Does the replay reproduce my salary?} The pre-registered check runs from appointment to 2025 using only the public approximation, and passes if it lands within 2\% of my actual 1 May 2025 base salary. It lands at \RPValLast\ against \RPActualLast, \RPValPct\%, so it \RPValPass\ the check (Table~\ref{tab:replay}). The whole miss is already present on 1 May 2018 (\RPGapEighteen, or \RPGapEighteenPct\%), before my compensation records begin, and it stays roughly constant after that. My public disclosures place most of it in an increase on or about 1 May 2017 that the published rules do not produce and that I cannot document. A \$500 salary adjustment I recall, in a year I cannot place, accounts for at most \RPFiveHundred\ of it. As a check added after seeing this result, and labelled as such, the same replay started from my documented 1 May 2018 base lands at \RPPostLast, \RPPostPct\%. The replay therefore reproduces my salary where my records exist. The unexplained pre-2019 increase does not affect the values below: each one is the difference between two replays that both contain it, and below the first threshold the rules are linear in the rating.
+
+\textbf{The 2017 increase.} My salary was not disclosed for 2016, which means I was paid less than \$100{,}000 that year. It was disclosed for 2017 and 2018. Calendar-year pay is about one third of the base in effect before 1 May plus two thirds of the base after it. This relation reproduces my disclosed pay for 2020 and 2021 from my compensation records to within \FUFitTwentyOne. Working back from my documented 1 May 2018 base of \FUBEighteen, my base was about \FUBSixteen\ in 2016 and \FUBSeventeen\ in 2017. The 2016 figure is close to the replay's \FUReplaySixteen, so my salary followed the rules up to 2016. The 1 May 2017 increase was \FUIncSeventeen; the rules give \FURulesSeventeen\ (the 1.5\% scale plus a rating of 1.5), leaving \FUExcessSeventeen\ (\FUExcessSIU\ selective increase units) unexplained. The residual in 2018 is \FUResidEighteen, and no year from 2018 to 2025 has a residual larger than \FUMaxOtherSIU\ units. Under the pre-registered rule (more than half a unit in 2017 and no more than half a unit in any later year), the increase is \FUFiveVerdict\ with a one-time permanent adjustment. The 2015--16 Salary Anomaly Working Group, whose study covered faculty appointed before 1 May 2015 (which includes me), recommended that individual anomalies be corrected ``at a minimum, beginning in the spring of 2017 as part of the application of annual faculty salary increases.'' The size and timing of my increase fit that recommendation. My records do not show that one was made, and the size, close to one unit, would also fit one Outstanding Performance Award, although I have no record of receiving one. Working back from 2018 enlarges small errors in the disclosed pay, about threefold for 2017 and sixfold for 2016.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+& & \multicolumn{3}{c}{Replay from appointment (pre-registered)} & From 2018 & \multicolumn{2}{c}{Value of R $=$ 1.0 (SIU)} \\
+\cmidrule(lr){3-5}\cmidrule(lr){7-8}
+1 May & Actual & Replay & Difference & \% & (post hoc) & Public & Own raises \\
+\midrule
+\csname @@input\endcsname analysis_output/anomaly_table_replay.tex
+\bottomrule
+\end{tabular}
+\caption{The salary replay against my actual base salary on 1 May of each year. Actual: base salary after every 1 May change; none is available before 2018. The pre-registered replay uses the public approximation (\RPKPublic\ of the selective increase unit) in every year. The post hoc replay starts from my 1 May 2018 base. Public: SIU $\times$ \RPPH\ $\div$ \RPRbar, from the 2024 Working Group's Tables 5.6 and 5.9. Own raises: (increase $-$ scale as paid) $\div$ my rating. The 2022 replay includes the 2\% Bill 124 reopener for 2022, which was added to my salary in 2023.}
+\label{tab:replay}
+\end{table}
+
+\textbf{The claims.} Each scenario changes one thing; the chains add them in the pre-registered order (Table~\ref{tab:claims}).
+\begin{itemize}[leftmargin=*,itemsep=0em,topsep=0.2em]
+    \item \textbf{(a) Parental leave.} The rating for \RPLeaveEval, the year of my parental leave, is replaced by the average of my three previous ratings (13.5.4(b)), which is \RPLeavePrev. My rating that year was also 1.5, so the change is \RPDiffA. The leave did not lower my rating.
+    \item \textbf{(b) Unit average.} Every rating below \RPUnit\ is raised to \RPUnit. My base salary on 1 May 2025 would be \RPDiffB\ higher.
+    \item \textbf{(c) Health average for my rank} (1.52 as Assistant Professor, 1.58 as Associate Professor, from the 2024 Working Group's Table~5.6). My base would be \RPDiffC\ higher. This is an alternative to (b), not an addition.
+    \item \textbf{(d) Expected awards.} I am given the mean number of Outstanding Performance Awards for Associate Professors (\RPPeerOPA, Table~5.7), as a fractional award on 1 May \RPOPAYear, after my highest-rated year from 2014 to 2020. It is worth \RPOPAAward\ when awarded and \RPDiffD\ by 2025. Adding the rate at which awards are made under the Memorandum for 2021--2025 makes it \RPDiffDSens. Awards go to the top fifth of each unit, so this assumes I would have been eligible.
+    \item \textbf{(e) The 1.60 target.} Under 13.3.3(b) the dollar value of a rating is the Faculty's pool divided by the sum of ratings, so holding the average rating down raises the value of each point in proportion and does not change the money available. The target affects a person only through their rating relative to others. Measuring that requires the distribution of ratings with and without the target, which is not available, so this claim is not valued.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabular}{lrr}
+\toprule
+Scenario & Base salary, 1 May 2025 & Pay through 30 Nov 2026 \\
+\midrule
+\csname @@input\endcsname analysis_output/anomaly_table_claims.tex
+\bottomrule
+\end{tabular}
+\caption{What each claim is worth: the difference from the replay of my actual ratings. Pay through 30 November 2026 is the monthly base-salary difference summed from May 2015, carried forward after 1 May 2025 by the 2.6\% scale increase only. The higher figure counts every month at full pay. The lower one assumes no pay during May--July 2022 and 85\% pay for eight months of sabbatical, the largest reductions possible until the leave dates and pay rates are confirmed. No interest, pension or tax effects are included.}
+\label{tab:claims}
+\end{table}
+
+Taken together, the University's explanation as specified here (ratings at the unit average, plus the expected awards) is worth \RPDiffABD\ of my 1 May 2025 base salary, and \RPPayLoABD\ to \RPPayHiABD\ in pay through November 2026. These values are smaller than every gap the screen found above (\GapRangeOne\ in the Faculty of Health, \GapRangeTwo\ in the promotion group), but the two are not directly comparable: the gaps compare me with colleagues, and the replay compares me with myself under different ratings. Two limits apply. The values use my ratings as recorded; they do not test whether those ratings were fair. And for 2015--2018 they use the public approximation of a rating's value; if the Faculty's value was higher in those years, as the unexplained increase might suggest, the claims are worth somewhat more in those years than shown.
+
+\section*{How the Rating Scale Shapes the Gap}
+
+Each of the three component ratings (teaching, scholarship and service) is given in steps of 0.25 from 0 to 2.0 (13.5.3). The overall rating is their weighted average (13.5.5(a)): ``The overall rating (R) for each Member shall be computed as the weighted average of the individual ratings.'' With my weights of 40/40/20, the overall rating moves in steps of 0.05. The unit average of 1.60 is therefore attainable: raising teaching alone by one step, from 1.5 to 1.75, gives \FUTeachOverall. The scenarios below were committed before they were run, and use the replay of the previous section (\texttt{docs/rebuttal\_prereg.md}, F1 and F4).
+
+\textbf{Awards.} Only members rated in the top fifth of their unit can be considered for an award (13.3.3(e)). The rating distribution in my unit is not public, so a year counts as eligible if my rating is at least \FUElig, the first possible rating above every School of Public Health Sciences rank mean in Appendix~Q of my grievance (Professor 1.69, Associate 1.56, Assistant 1.64). With a stricter line of \FUEligSens, no scenario is eligible. The award fund is 10\% of the merit pool, so if awards go to the top fifth an eligible member receives about \FUOPARate\ of a unit a year on average (the ``expected'' column). The ``upper'' column gives one award in each eligible year, followed by none in the next two, the most 13.3.3(e) allows.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+& \multicolumn{2}{c}{No awards} & \multicolumn{2}{c}{Expected awards} & \multicolumn{2}{c}{Upper} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Scenario & 2025 base & Pay & 2025 base & Pay & 2025 base & Pay \\
+\midrule
+\csname @@input\endcsname analysis_output/anomaly_table_grid.tex
+\bottomrule
+\end{tabular}
+\caption{Ratings on the scale's grid: the difference from the replay of my actual ratings, in base salary on 1 May 2025 and in pay through 30 November 2026. Pay uses the leave terms implied by my own disclosures: the sabbatical from September 2024 to August 2025 at \FUSabPct\% pay, and May--July 2022 at \FUParentalPct\% pay. The 2025 difference is carried forward by the scale increase only; replaying the 1 May 2026 increase as well adds little (for (b1) with no awards, \FUBOneNonePaySix\ against \FUBOneNonePay). The (b) row is analysis 3's (b), whose pay range is in Table~\ref{tab:claims}.}
+\label{tab:grid}
+\end{table}
+
+\begin{itemize}[leftmargin=*,itemsep=0em,topsep=0.2em]
+    \item \textbf{(b1) One step higher every year} (1.75 from 2015, and 1.5 instead of 1.25 for 2014): \FUBOneNoneDiff\ in base salary without awards. If 1.75 made me eligible for awards, the replay gives me \FUBOneExpAwards\ expected awards of \FUOPARate\ units, or \FUBOneUpAwards\ full awards in the upper case, and the difference becomes \FUBOneExpDiff\ or \FUBOneUpDiff. If eligibility required \FUEligSens, it stays at \FUBOneNoneDiff.
+    \item \textbf{(b2) 1.75 from the year my component ratings first matched the Health Associate Professor means.} Not run. The 2024 Working Group reports only overall means by rank, not component means, and my component ratings before 2021 are not available.
+    \item \textbf{(b3) The 2025 teaching reconsideration} (teaching 1.75 for the 2023--24 review, overall \FUTeachOverall). Under the biennial cycle that review governs the 1 May 2025 and 2026 increases. It is worth \FUBThreeNoneDiff\ in base salary and \FUBThreeNonePay\ in pay through November 2026, or \FUBThreeNonePaySix\ counting its effect on the 2026 increase. If it instead governed 2024 and 2025, it is worth \FUBThreeSNoneDiff. Neither version is eligible for an award.
+\end{itemize}
+
+\textbf{Why a small rating difference matters (illustration).} The Faculty's merit pool is fixed by the settlement, and the dollar value of a rating point is the pool divided by the sum of everyone's adjusted ratings (13.3.3(b)). In 2025 a point was worth \FUVPoint, \FUVPointRatio\ of the selective increase unit. A rating of 1.75 earns 16.7\% more merit than 1.5 every year: \FUMeritOneSevenFive\ against \FUMeritOneFive\ in total over 2016--2025. Because each increase becomes part of the base, the difference compounds to \FUTenYear\ in my 2025 base salary. The system is zero-sum: if every other member's rating rose by 0.25 while mine stayed the same, the value of a point would fall by about \FUDilution\%, and my increase with it. The award line is a cliff. Under the expected-award assumption, a rating of 1.70 every year from 2015 is worth \FUCliffLow\ by 2025, while 1.75, one grid step higher but above the eligibility line, is worth \FUCliffHigh.
+
+\section*{Comparator Paths}
+
+This section asks what the public disclosures imply about the salary paths of the two colleagues promoted to Professor on the same day as me (1 July 2025), \FUNameOne\ and \FUNameTwo, and of the three cohort comparators in Appendix~N of my grievance. The method was committed before it was run (\texttt{docs/rebuttal\_prereg.md}, F2 and F3). Year-by-year results for individual colleagues are kept private; this section reports comparisons and totals only.
+
+\textbf{Method.} Each comparator's base salary on 1 May is recovered from their disclosed calendar-year pay by the relation checked against my own records above. Each year's increase is then split, with the same rules and dollar values as my replay, into the scale increase, the rating on the grid that best fits the rest, an award where no rating up to 2.0 fits within half a unit, and a residual. Residuals larger than half a unit are flagged without assigning a cause. A year whose disclosed pay falls, or that is missing from the disclosure, restarts the series. The first year of each series has to be assumed, and the error this causes halves each year, so the first two inferred years of every series are treated as low-confidence. Starting salaries cannot be estimated for either same-day comparator, because each was first disclosed several years after appointment, when their pay first exceeded \$100{,}000; for the cohort comparators, \FUCohortStarts\ of \FUCohortN\ can be estimated.
+
+\textbf{What the paths show.} For \FUNameTwo, \FUCleanTwo\ years can be inferred reliably, and the path is consistent with ratings of about \FUMedRTwo\ in those years. For \FUNameOne, gaps in the disclosure series leave no year that can be inferred reliably. Across both same-day comparators the inferred paths include \FUOPAsSameDay\ increases the size of an award. Across the three cohort comparators, \FUCohortClean\ years can be inferred reliably, with a median rating of about \FUCohortMedR, \FUCohortOPAs\ increases the size of an award and \FUCohortFlags\ flagged residuals. These are the ratings that best reproduce each increase under the published rules, not ratings anyone was given. A stipend, a retention or anomaly increase, or a leave would each appear as a different inferred rating or as a residual.
+
+\textbf{Decomposing the gap.} Table~\ref{tab:comparators} splits the difference between each comparator's estimated 1 May 2025 base and mine (\RPActualLast) over the years in which both of our increases are reliably known. The parts are: the difference in base salary at the start of those years, carried forward by the scale; the rating difference in those years; awards; other residuals; and the years that cannot be split. They sum to the gap.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+Comparator & Gap, 1 May 2025 & Starting base & Ratings & Awards & Other & Not split \\
+\midrule
+\csname @@input\endcsname analysis_output/anomaly_table_comparators.tex
+\bottomrule
+\end{tabular}
+\caption{The difference between each comparator's estimated 1 May 2025 base salary and mine, split by source. Starting base is the difference at the start of the years both of us can be split, carried forward to 2025 by the scale. The cohort row is the mean over the three cohort comparators, each split over their own years.}
+\label{tab:comparators}
+\end{table}
+
+For \FUNameTwo, nearly all of the \FUGapTwo\ gap was already present at the start of the reliable years (1 May 2018). That difference includes service before my appointment and earlier increases that the disclosures cannot split. For \FUNameOne, the gap of \FUGapOne\ cannot be split.
+
+\textbf{Rated like my comparators.} Replaying my salary with each same-day comparator's inferred rating and award path in place of mine, in the years where theirs can be inferred, gives these differences in my 1 May 2025 base: \FURatedOneDiff\ with \FUNameOne's path and \FURatedTwoDiff\ with \FUNameTwo's (\FURatedTwoCleanDiff\ using only reliable years). With their average, it is \FURatedAvgDiff, and \FURatedAvgPay\ in pay through November 2026; using only reliable years, \FURatedAvgCleanDiff. The average is larger than either path alone because, in a year where only one comparator's path can be inferred, that path is used. The full-path figures depend heavily on low-confidence years, so the reliable-year figure is the safer one.
+
 \section*{The Full Model Applied to My 2020 Record}
 
-The Working Group's fitted equation can be applied to one person's record, as its own worked example does. On 1 May 2020 I was an Associate Professor in Health, hired as an Assistant Professor in 2014, with a doctorate in 2012, \WOPA\ Outstanding Performance Awards, and an average merit rating of \WRAvg\ over \WRN\ years. The equation predicts a base salary of \WFitted. My 1 May 2020 base salary is not public. The 2020 disclosure gives pay for the calendar year, which combines four months at the previous rate and eight at the new one, so my base lies between \WBaseLo\ (no increase on 1 May 2020) and \WBaseHi\ (a 10\% increase). The 2021 figure is not used because it includes a parental leave.
+The Working Group's fitted equation can be applied to one person's record, as its own worked example does. On 1 May 2020 I was an Associate Professor in Health, hired as an Assistant Professor in 2014, with a doctorate in 2012, \WOPA\ Outstanding Performance Awards, and an average merit rating of \WRAvg\ over \WRN\ years. The equation predicts a base salary of \WFitted. My 1 May 2020 base salary is not public. The 2020 disclosure gives pay for the calendar year, which combines four months at the previous rate and eight at the new one, so my base lies between \WBaseLo\ (no increase on 1 May 2020) and \WBaseHi\ (a 10\% increase). My compensation records, obtained since, show it was \RPActualTwenty, inside that range. The 2021 figure is not used because it includes a parental leave.
 
 My salary was therefore \WGapLo\ to \WGapHi\ below the prediction, or \WRatioLo\% to \WRatioHi\% of it. The first part of the rule is met and the second is not: the full model would not have flagged my salary in 2020. The model would predict my actual salary only with an average rating of \WRMatchLo\ to \WRMatchHi, below the \WRAvg\ I received, so part of the 2020 shortfall is not explained by my ratings even under the full model. (Averaging over five evaluations rather than seven years gives an average of \WRAvgAlt\ and a prediction of \WFittedAlt.)
 
@@ -136,6 +331,109 @@ Promotion group & \WAdjTwoFitted & \TwomainActual & \WAdjTwoGap & \WAdjTwoRatio\
 The same Faculty of Health specification, fitted on 2020 salaries (\FTwentyN\ professorial colleagues hired by 2019), predicts my 2020 salary at \FTwentyPred\ (\FTwentyPredTr\ allowing for the \$100{,}000 disclosure threshold). My 2020 base was \FTwentyRatioLo\% to \FTwentyRatioHi\% of that: close to expected, and below the University model's prediction for me, because Faculty of Health salaries are lower than the University-wide model implies. My position then declined: to \OneiRatio\% of prediction in 2024, while I was an Associate Professor, and to \OnemainRatio\% in 2025, after promotion to Professor.
 
 Most of the 2025 change comes with the promotion. Holding years since hire and lag constant, Faculty of Health Professors are paid \FTwentyFivePrem\ more than Associate Professors in the 2025 fit (\FTwentyPrem\ in 2020). In the Working Group's model the same difference is \WGPrem, because the merit rating and award terms carry much of what distinguishes higher-paid faculty. The two models therefore treat different evidence as the measure of performance: the Working Group's model uses the merit ratings, and a model without them uses rank, which reflects the outcome of the promotion process. My salary is consistent with the first and well below what the second predicts. This is an interpretation of the coefficients; it identifies where the models diverge, not why my salary did.
+
+\section*{Time in Rank}
+
+The models above compare people of the same rank, but not people who have held that rank for the same time. I was promoted to Professor in 2025. Each colleague's promotion year was read from the change in title across the 2011--2025 disclosure lists: the first list showing the current rank after a list showing another one. Teaching-stream steps count as promotions. For colleagues hired at their current rank, the hire year is used. For \RankCensN\ colleagues in the main sample the current rank already appears in their first list, and they were not hired at it, so their promotion year is known only to be no later than that list; they enter at that bound, with an indicator. In all, \RankRecentN\ colleagues were promoted in 2024 or 2025 (\RankRecentTwentyFiveN\ in 2025).
+
+Adding years in current rank changes my prediction little (Table~\ref{tab:rank}). Salary rises by \RankYearsCoef\ per year in rank (standard error \RankYearsCoefSE), but years since hire and rank already account for most of it, and my prediction is \OnexrankyearsFitted. An indicator for promotion in 2024 or 2025 has a larger effect: recently promoted colleagues are paid \RecentCoefAbs\ less than others of the same rank and seniority (standard error \RecentCoefSE), and my prediction falls to \OnexrecentFitted. My salary is \OnexrecentRatio\% of that, and it is flagged in all three versions. Part of the indicator reflects the timing of pay: promotions take effect on 1 July, so colleagues promoted in 2025 were paid at their earlier rank for half of the year, while my figure is a full-year rate. The indicator version therefore understates my prediction somewhat. Correcting for this raises it to \OnehyrecentdropFitted\ (dropping 2025 promotees) or \OnehyrecentannFitted\ (annualizing their pay; Table~\ref{tab:halfyear}).
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrcr}
+\toprule
+Specification & $n$ & Fitted & Actual & Gap & Actual/fitted & Flagged & Break-even R \\
+\midrule
+\csname @@input\endcsname analysis_output/anomaly_table_rank.tex 
+\bottomrule
+\end{tabular}
+\caption{Faculty of Health model with time in current rank added. Columns as in Table~\ref{tab:subject}. The uncensored version drops the \RankKnownDropped\ colleagues whose promotion year is only bounded.}
+\label{tab:rank}
+\end{table}
+
+\section*{How Often the Screen Flags Colleagues}
+
+A flag means more if the screen flags few people. The same rule was applied to each colleague in the Faculty of Health fits: each colleague's salary is predicted from the fit without them (and without me), and the two-part rule is applied. In the main fit, \ScrFlag\ of \ScrN\ colleagues (\ScrPct\%) are flagged; \ScrNotEst\ colleague, the only member of one category, has no leave-one-out prediction and is not counted. Half of colleagues are paid from \ScrIQR\ of their prediction, and four in five from \ScrDecile. My salary, at \OnemainRatio\% of its prediction, is below that range. By unit, \ScrSPHS\ colleagues in SPHS, \ScrKHS\ in KHS and \ScrRLS\ in RLS are flagged. Across the \ScrSpecs\ specifications, \ScrFlagRange\ colleagues are flagged (\ScrPctRange; Table~\ref{tab:screen}). Only these totals are reported; no colleague's result is published.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+& & Not & & & \multicolumn{2}{c}{Actual/fitted (\%)} & \multicolumn{3}{c}{Flagged / colleagues} \\
+Specification & $n$ & estimable & Flagged & Share & Middle half & Middle 80\% & SPHS & KHS & RLS \\
+\midrule
+\csname @@input\endcsname analysis_output/anomaly_table_screen.tex 
+\bottomrule
+\end{tabular}
+\caption{The screen applied to every colleague in the Faculty of Health specifications of Table~\ref{tab:subject}, excluding me. $n$ counts colleagues with a leave-one-out prediction. Middle half: 25th to 75th percentile; middle 80\%: 10th to 90th.}
+\label{tab:screen}
+\end{table}
+
+\section*{Comparison with Computer Science}
+
+As a first check, the promotion-group model includes academic group, and Computer Science is part of its Mathematics group. Predicting my salary from that fit with the Mathematics group in place of Health gives \TwocsmainFitted, against \TwomainFitted\ for Health. My salary is \TwocsmainGap\ below that, or \TwocsmainRatio\% of it (break-even R \TwocsmainBreakEven), and it is flagged in \CSFlagN\ of \CSSpecs\ specifications, with gaps of \CSGapRange\ (Table~\ref{tab:cs}). The Mathematics term (\MathCoef, standard error \MathCoefSE) rests on \TwoMathN\ colleagues, \TwoMathCS\ of them in Computer Science, and the Health level on \TwoHealthN. The comparison therefore shows the direction and rough size of the difference, not a precise figure. It also assumes that seniority and lag have the same effect in every group.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrcr}
+\toprule
+Specification & $n$ & Fitted, Health & Fitted, Mathematics & Gap & Actual/fitted & Flagged & Break-even R \\
+\midrule
+\csname @@input\endcsname analysis_output/anomaly_table_cs.tex 
+\bottomrule
+\end{tabular}
+\caption{Promotion-group specifications of Table~\ref{tab:subject}, predicting my salary with the Mathematics group term in place of Health. Gap, actual/fitted, flag and break-even R refer to the Mathematics prediction.}
+\label{tab:cs}
+\end{table}
+
+The fuller comparison fits the Faculty of Health model to Computer Science faculty. The Cheriton School's public listing (retrieved \CSRetrieved) has \CSListed\ regular faculty whose home is the School, after removing adjunct, emeritus and research appointments and faculty cross-appointed from other units. Of these, \CSMatched\ (\CSCoverage\%) appear in the 2025 disclosure: \CSProf\ Professors, \CSAssoc\ Associate Professors, \CSAssist\ Assistant Professors and \CSTeaching\ in the teaching stream. Their degree and hire details were collected under the same protocol, in two rounds, and a hire year was found in a public source for \CSHireSourced\ of \CSInputs. The main fit has \CmainN\ colleagues (the estimate before collection was about \CSExpFit).
+
+My salary is predicted from my own record (rank, rank at hire, lag and years since hire) as for a member of the School: \CmainFitted. My salary is \CmainRatio\% of that, a gap of \CmainGap\ (break-even R \CmainBreakEven), and it is flagged in \NFlagC\ of \NSpecsC\ specifications, with gaps of \GapRangeC\ (Table~\ref{tab:csfit}). The fit is weaker than in the Faculty of Health (adjusted $R^2 = \CmainAdjRsq\%$; residual SD \CmainResidSD): Computer Science salaries vary widely at a given rank and seniority, so this prediction is less precise. It describes what colleagues with my record are paid in Computer Science, not what I would be paid there.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrcr}
+\toprule
+Specification & $n$ & Fitted & Actual & Gap & Actual/fitted & Flagged & Break-even R \\
+\midrule
+\csname @@input\endcsname analysis_output/anomaly_table_csfit.tex 
+\bottomrule
+\end{tabular}
+\caption{The Faculty of Health specifications of Table~\ref{tab:subject}, fitted to Cheriton School of Computer Science faculty, predicting my salary from my own record. $n$ counts Computer Science colleagues in the fit.}
+\label{tab:csfit}
+\end{table}
+
+\section*{MHI Affiliation as a Variable}
+
+My March report found slower salary growth for faculty affiliated with the Master of Health Informatics (MHI). The same question can be put to the screen's model by adding an indicator for MHI affiliation, as a group term, alongside rank, seniority and lag. MHI affiliation uses the March report's list of \MHIListed\ names. Of these, \MHIMatched\ are in the Faculty of Health sample, including me, and \MHIColleagues\ of my MHI colleagues have complete inputs for the main fit; specification (viii) adds one more with imputed values. One person on the list is listed by SPHS as a Professor of Practice, a position this sample excludes. The full Health Informatics roster adds one person, who has no rank at hire and so is not in the main fit.
+
+In the main fit, MHI-affiliated colleagues are paid \MHICoefAbs\ less than colleagues of the same rank, seniority and lag (standard error \MHICoefSE; Table~\ref{tab:mhi}). The estimate is negative in \MHINeg\ of \MHISpecs\ specifications, from \MHICoefRange, but with \MHIColleagues\ MHI colleagues it is not precise enough to distinguish from zero in any of them. Adding an SPHS indicator, so that MHI faculty are compared with other SPHS faculty rather than the whole Faculty, changes it little (\MHISphsCoef, standard error \MHISphsCoefSE). These data are too few to show whether MHI faculty as a group are paid less at a given rank and seniority; my March report's evidence concerns growth over time, which this cross-section does not measure.
+
+Because I am MHI-affiliated, the term also lowers my own prediction. Compared with colleagues with my record \emph{and} my affiliation, my salary is \OnemhimainRatio\% of its prediction and is flagged in \MHIFlagN\ of \MHISpecs\ specifications. A model of this kind treats a difference shared by a group as expected for its members; the University's full model would in addition include merit ratings, through which any MHI difference may operate. Only the University can run that model with an MHI indicator, with and without the rating terms.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrrrc}
+\toprule
+& & MHI & MHI term & & \multicolumn{2}{c}{My prediction} & & \\
+Specification & $n$ & colleagues & (\$) & SE (\$) & Without term & With term & Actual/fitted & Flagged \\
+\midrule
+\csname @@input\endcsname analysis_output/anomaly_table_mhi.tex 
+\bottomrule
+\end{tabular}
+\caption{The Faculty of Health specifications of Table~\ref{tab:subject} with an MHI-affiliation indicator added. ``Without term'' is my prediction from Table~\ref{tab:subject}; actual/fitted and flag refer to the prediction with the term.}
+\label{tab:mhi}
+\end{table}
 
 \section*{Comparison with My Earlier Analyses}
 
@@ -168,13 +466,13 @@ The estimates agree in size. The Faculty of Health screen gap (\XOneGap) lies wi
     \item Without R scores and Outstanding Performance Awards, this is not the Working Group's full model; that is the question it asks. The adjusted $R^2$ (\OnemainAdjRsq\% in the Faculty of Health, \TwomainAdjRsq\% in the promotion group) is below the Working Group's 91\% because the rating terms are missing, the samples are small, and paid salary is a noisier measure than May 1 base salary.
     \item Paid salary includes stipends and is reduced by sabbaticals and leaves. These are handled only by flags and robustness checks: specification (iii) excludes administrative roles, and (iv) excludes people whose 2025 salary rose by less than the scale increase alone (\LeaveThreshold\%).
     \item Degree and hire years come from public sources and may contain errors. A verification log records the source, quotation and confidence for every value, and robustness checks (vii) and (viii) widen the sample with less certain values.
-    \item For colleagues promoted in 2025, the 2025 salary includes about six months at the Associate Professor rate. My figure is a full-year rate, so this makes the comparison conservative.
+    \item For colleagues promoted in 2025, the 2025 salary includes about six months at the earlier rank, while my figure is a full-year rate. Table~\ref{tab:halfyear} corrects for this in two ways. The corrections strengthen the Faculty of Health result; in the promotion group they leave my salary unflagged.
     \item The samples are small: the standard errors in Table~\ref{tab:coef} (Appendix) are wide, and the predictions should not be read more precisely than the residual standard deviation (\OnemainResidSD\ in the Faculty of Health) allows. The disclosure threshold leaves out some recent and teaching-stream appointments.
 \end{itemize}
 
 \section*{Reproducibility}
 
-\texttt{make anomaly} rebuilds every table, figure and number in this report from the archived disclosure lists (with their SHA-256 hashes), the archived Working Group report, and the collected public-source values; \texttt{make anomaly-verify} rebuilds it twice from scratch and checks that the outputs are identical. The models are fitted in R (base \texttt{lm}). An independent script recomputes my fitted values from the coefficients, refits the main models in Python, and checks that no colleague's name appears in any output. Colleague-level data stay in a private folder and are not published.
+\texttt{make anomaly} rebuilds every table, figure and number in this report from the archived disclosure lists (with their SHA-256 hashes), the archived Working Group reports, salary settlements, arbitration documents and Memorandum of Agreement (\texttt{data/raw/documents\_manifest.csv}), the parameters taken from them (\texttt{data/rebuttal\_parameters.csv}, each with its table or page), and the collected public-source values; \texttt{make anomaly-verify} rebuilds it twice from scratch and checks that the outputs are identical. The models are fitted in R (base \texttt{lm}). An independent script recomputes my fitted values from the coefficients, refits the main models in Python, recounts the colleagues flagged in the main fit by refitting without each one, and checks that no colleague's name or identifier appears in any output. It also refits the half-year corrections, re-derives the annualized salaries from the inputs, recomputes the ceiling and best-case figures by hand, and confirms the 2024 Working Group's table values in the archived report. The tests in Tables~\ref{tab:halfyear}, \ref{tab:ceiling} and~\ref{tab:best} follow the pre-registration in \texttt{docs/rebuttal\_prereg.md}. Colleague-level data stay in a private folder and are not published.
 
 \newpage
 \appendix
@@ -239,6 +537,9 @@ Rank at hire & As for hire year; disclosed title if first disclosed within one y
 Degree year, highest degree & CVs, faculty pages, thesis repositories, ORCID & Negative lag allowed and flagged \\
 Administrative roles & Faculty pages and UW news; disclosed titles & Confirmed only with dates in 2024--25 \\
 Likely leave & 2025 paid below 2024 paid $\times$ scale-only growth (\LeaveThreshold\%) & Scale increases 4.7\% (May 2024) and 3.6\% (May 2025) \\
+Merit and award coefficients & Working Group reports 2016 (Table 4), 2020 (Table 4), 2024 (Table 6) & Archived with SHA-256 \\
+Peer ratings and awards & 2024 Working Group report, Tables 5.6--5.8 & Values found in the archived PDF at every build \\
+Scale increases, 2020--2025 & Salary settlements 2018--21 and 2021--24; FAUW arbitration brief (2024), Appendix A.14, for the 2023 reopener; FAUW floors and thresholds page & Archived with SHA-256 \\
 \bottomrule
 \end{tabularx}
 \end{table}
